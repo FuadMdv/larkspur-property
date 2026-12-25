@@ -1,0 +1,105 @@
+# Larkspur Property
+
+A maintenance desk for a property manager with 600 apartments in 14 buildings. A tenant's message becomes a work order
+with a deadline, a vendor and a price check before work starts. When the invoice arrives, it is laid against the agreed
+estimate and the past repairs of the same thing. Larkspur and everyone in it are made up.
+
+Next.js 16, React 19, TypeScript, Zod, Vitest. Data lives in memory, or in one Postgres
+row for the public demo. The manager's own tables with row level security are ready and tested.
+
+![Repair bills, a bill to check and what starts next](docs/home.png)
+
+## Screens
+
+| Screen | What it does |
+| --- | --- |
+| `/` Today | Open and late repairs, the money held back this month, and the year of vendor bills with the part that was not paid. Below, the bill to check: a wrong amount is struck out, the right one stands beside it with the reason, and accepting a line redoes the sum. Next to it, the repairs that have to start first |
+| `/orders` | Open work against the clock: time given, booked visit, what is late. Filters offer only what is in the list. Finished work shows how much of its time each job used |
+| `/orders/W-1194` | One order: the time left as one line, the tenant's words next to the facts read from them, the vendor and the estimate |
+| `/invoices` | One bill with the dates or prices that prove each finding. The manager lets a finding go, holds the bill or approves it, with a written reason |
+| `/repeats` | Repairs of the same thing laid end to end against the price of a new one |
+| `/warranties` | The next 30 days as a calendar of last days: what to have checked while someone else still pays |
+| `/vendors` | How long each vendor takes to start on average, late jobs, insurance dates and open work |
+| `/owners` | December spend of each building as one line of its budget, and the estimates that wait for a yes |
+| `/tenant` | The tenant's phone page: what happens next, and a form that reads a message and asks to check the facts |
+| `/owner` | The owner approves or declines an estimate above the limit |
+| `/job/<signed link>` | The vendor books a visit, sends an estimate, starts, finishes and invoices. No account |
+
+## Run it
+
+```
+npm install
+npm run dev        # http://localhost:3000
+npm test           # rules, invoice check, work flow, database rights
+npm run eval       # AI reading on recorded answers
+npm run typecheck && npm run lint && npm run build
+```
+
+No keys are needed. `.env.example` lists the two optional ones.
+
+## Routes for the manager
+
+| Route | Answer |
+| --- | --- |
+| `GET /api/invoices`, `GET /api/invoices/:id` | Invoices with their check, compared prices, duplicates, repair chain and warranties |
+| `POST /api/invoices` | Types in a paper bill: `{ orderId, number, lines }` |
+| `POST /api/invoices/:id` | `{ action: "approve" or "hold", letGo: [finding kinds], accepted: [line codes], note }` |
+| `GET /api/repeats` | Chains of repeat repairs, closest to the price of a new one first |
+| `GET /api/warranties?days=30` | How many warranties run now and which of them end soon |
+
+## The rules
+
+- **Urgency** is a table in `src/lib/triage.ts`. No heat is an emergency from October to April and routine in July.
+  Emergencies must start in 4 hours, urgent work in 24 hours, the rest in 5 days.
+- **Vendor**: right trade, right building, valid insurance, free capacity, an after-hours line when needed. A vendor whose
+  warranty still covers the repair comes first.
+- **Owner's limit**: an estimate at the limit goes ahead, one cent above it waits. The vendor never sees the limit.
+- **Invoice check** (`src/lib/invoice-check.ts`) puts everything below into one sum. Each finding shows its evidence and its
+  dollars, and a dollar questioned twice is counted once.
+  - *Above the approved estimate*, as a net figure.
+  - *Usual price* (`price-check.ts`): each line against what earlier paid jobs cost: same item, same part, same time of day. More
+    than 15% above the median is questioned. With fewer than 4 such jobs it says there is not enough history. The vendor's rate
+    card is checked as well, to the cent, unless the owner accepted the price.
+  - *Billed twice* (`duplicates.ts`): the same invoice number, or a second bill for the same job.
+  - *Repeat repair* (`repeats.ts`): the same thing again within 60 days, with the money spent so far and the price of a new one.
+  - *Warranty* (`warranties.ts`): the vendor's own work, another vendor's work, or the maker of the appliance. Money that someone
+    else owes is a claim against them, not a cut from this invoice.
+- **A written reason** is needed to approve anything questioned, even when the questioned money is held back. Only a plain overrun
+  that is cut to the estimate goes through without one. The server checks it, and the database refuses such a row without it.
+
+## How the AI is kept honest
+
+Claude (`claude-opus-5-6`) does one thing: it reads a tenant's message in any language and picks the item and the problem from
+our lists. Its answer has no field for urgency, price, vendor or date, and an answer with extra fields is thrown away. Words
+such as "smells like gas" are also searched for in the raw text, so a wrong reading cannot hide a danger. Missing facts
+become questions with our own wording. A person checks the form before anything is saved.
+
+Without a key, the form shows one saved example, and any other text goes through a plain word search. The page says which.
+
+The 8 evals run on **recorded answers written by hand**. They prove what the code does with good, bad and hostile answers. They do not measure
+the model; for that, run the same messages with a key.
+
+## The public demo
+
+On a host with several servers the demo needs one Postgres database, or each server would show its own data.
+
+1. Run `supabase/migrations/0004_public_demo.sql` in the database. The demo needs no other table.
+2. Set `DATABASE_URL` and `APP_SECRET` on the host, and `ANTHROPIC_API_KEY` for live answers.
+
+The whole state is one row (`src/lib/shared-state.ts`), and it starts over every day at 8:00 UTC and with every release. One change is
+saved at a time. That is enough for a demo. A real customer gets the tables from the other migration files.
+
+All visitors together get `AI_CALLS_PER_DAY` calls to Claude, 40 by default (`src/lib/claude-limit.ts`). After that the app works as it
+does without a key.
+
+The public demo takes no photos, because every visitor would see them.
+
+## Limits
+
+- The app does not use the tables in `supabase/migrations` yet. "Today" is fixed at December 15, 2026 in `src/lib/clock.ts`.
+- There is no real sign-in. Opening an area signs you in as its sample person; every route still checks the role.
+- Nothing is sent. "Ask the owner" puts the question on the owner's page; the vendor link has to be copied.
+- "Approve" records a decision. It does not pay anyone.
+- The price, repeat and warranty checks compare apartment, item and line names. Two names for one part will not match.
+- January to November in the chart of the year are stored totals (`src/lib/seed/months.ts`). Only December is counted from its bills.
+- After a partial payment we do not know which line was cut, so those invoices teach the price check nothing.

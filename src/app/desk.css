@@ -1,0 +1,243 @@
+/* The manager's inner pages, one part each, in the order of the menu. Shared pieces are in parts.css. */
+
+/* ---------- Work orders against the clock ---------- */
+
+.empty { padding: 32px; }
+.search-note { margin-bottom: 14px; color: var(--ink-3); }
+.more-rows { margin-top: 16px; }
+
+.queue { padding: 8px 8px 12px; }
+.queue-scale, .queue-row { display: grid; grid-template-columns: 350px minmax(0, 1fr) 176px; gap: 24px; padding: 0 16px; }
+.queue-scale { height: 40px; align-items: center; font-size: 14px; color: var(--ink-3); }
+.queue-scale .queue-track { height: 40px; }
+.queue-scale .queue-track > * { position: absolute; top: 10px; white-space: nowrap; transform: translateX(-50%); }
+.queue-scale .queue-track > .queue-day { padding-left: 7px; transform: none; }
+.queue-scale b { color: var(--ink); }
+.queue-row { height: 64px; align-items: center; border-radius: 10px; line-height: 1.35; text-decoration: none; transition: background-color 150ms; }
+.queue-row:hover { background: var(--soft); }
+.queue-what > *, .queue-status > * { display: block; }
+.queue-what small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-track { position: relative; display: block; height: 64px; }
+.queue-track > i { position: absolute; }
+.queue-edge { top: 0; bottom: 0; border-left: 1px solid var(--line); }
+.queue-now { top: 0; bottom: 0; border-left: 1px solid var(--ink); }
+.queue-allowed { top: 43px; height: 2px; background: var(--context); }
+.queue-late { top: 43px; height: 2px; background: var(--red); }
+.queue-visit { top: 38px; min-width: 5px; height: 12px; border-radius: 2px; background: var(--accent); }
+.queue-visit[data-late] { background: var(--red); }
+.queue-due { top: 36px; width: 2px; height: 16px; margin-left: -2px; background: var(--ink-3); }
+.queue-due-time { position: absolute; top: 11px; padding: 0 5px; background: var(--paper); font-size: 14px; white-space: nowrap; transform: translateX(-50%); }
+.queue-due-time[style*="left:0%"] { padding-left: 0; transform: none; }
+.queue-due-time[data-flip] { transform: translateX(-100%); }
+.queue-row:hover .queue-due-time { background: var(--soft); }
+
+/* Finished work: how much of its time each job took. The deadline stands in the middle. */
+.finished td:first-child a { font-weight: 500; text-decoration: none; }
+.finished td:first-child a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.finished td small { display: block; }
+.finished .time-used { width: 30%; }
+.finished th.time-used span + span { float: right; width: 50%; }
+.time-used div { position: relative; height: 24px; background: linear-gradient(var(--line-strong), var(--line-strong)) 50% / 1px 100% no-repeat; }
+.time-used div i { position: absolute; top: 9px; left: 0; height: 6px; border-radius: 3px; background: var(--ink-3); }
+.time-used div [data-late] { border-radius: 0 3px 3px 0; background: var(--red); }
+
+/* ---------- One order: its clock on top, the message and the vendor under it ---------- */
+
+.order-clock { padding: 26px 32px 22px; }
+.order-clock ol { margin: 14px 0 0; padding: 0; list-style: none; }
+.order-clock li { display: grid; grid-template-columns: 170px 110px minmax(0, 1fr); gap: 12px; padding: 7px 0; }
+.order-clock time::first-letter { text-transform: uppercase; }
+.order-clock time, .order-clock li span { color: var(--ink-3); }
+.track { margin: 0 0 20px; }
+.track figcaption { font-size: 18px; }
+.track figcaption strong { margin-right: 8px; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; }
+.track-names { position: relative; height: 22px; font-size: 14px; color: var(--ink-3); }
+.track-names span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+.track-names [data-align="start"] { transform: none; }
+.track-names [data-align="end"] { transform: translateX(-100%); }
+.track figcaption + .track-names { margin-top: 14px; }
+.track-line { position: relative; height: 12px; margin: 8px 0 10px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.track-line i { position: absolute; height: 100%; background: var(--accent); }
+.track-line [data-state="late"] { background: var(--red); }
+.track-line [data-state="visit"] { background: #a3a9b5; }
+
+.order-blocks { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; margin-top: 16px; }
+.order-blocks > section { display: grid; gap: 16px; padding: 24px 32px 26px; }
+.order-blocks h2 { font-size: 18px; }
+.order-reading { display: flex; gap: 28px; align-items: center; }
+.order-reading .photo { flex: none; width: 250px; }
+.order-reading .facts { flex: 1; }
+.order-vendor > .button { justify-self: start; }
+.order-vendor .lines { margin-top: -8px; }
+.order-vendor .lines + * { margin-top: 0; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Invoices: the list, and one bill with the proof of what is wrong ---------- */
+
+.invoices { display: grid; grid-template-columns: 362px minmax(0, 1fr); gap: 16px; align-items: start; }
+.invoice-list a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; padding: 11px 14px; border-radius: 11px; text-decoration: none; transition: background-color 150ms; }
+.invoice-list a:hover { background: #e9ebef; }
+.invoice-list a[aria-current] { background: var(--paper); }
+.invoice-list .trade { grid-row: span 2; }
+.invoice-list a > :nth-child(3), .invoice-list a > :nth-child(5) { text-align: right; }
+.invoice-list small.saved { color: var(--saved); }
+
+.paper { padding: 28px 32px 26px; }
+.paper-head { display: flex; justify-content: space-between; gap: 24px; }
+.paper-head h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.03em; }
+.paper-head p { color: var(--ink-3); }
+.paper-head a { text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.paper-pay { text-align: right; white-space: nowrap; }
+.paper-pay strong { margin-right: 7px; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+.paper-pay span { display: block; }
+.paper-clear { margin-top: 22px; color: var(--ink-2); }
+
+.finding { margin-top: 26px; }
+.finding header { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.finding h3 { font-size: 18px; }
+.finding header .button { margin-left: auto; }
+.finding[data-let-go] > :not(header) { opacity: 0.4; }
+.paper details { font-size: 14px; }
+.paper details ul { color: var(--ink-2); }
+
+.proof { display: flex; flex-wrap: wrap; gap: 10px 48px; margin: 6px 0 14px; }
+.proof dt { font-size: 14px; color: var(--ink-3); }
+.proof dd { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+
+.paper-lines { width: 100%; margin-top: 24px; border-collapse: collapse; text-align: left; }
+.paper-lines th { padding: 6px 0; font-size: 14px; font-weight: 400; color: var(--ink-3); }
+.paper-lines td { padding: 10px 0; border-top: 1px solid var(--line); }
+.paper-lines td small { display: block; }
+.paper-lines .num { width: 120px; text-align: right; }
+.paper-lines tfoot td { border-top-color: var(--ink); font-weight: 500; }
+.history { margin-top: 18px; }
+.history ol { margin: 0; padding: 0; list-style: none; }
+.history li { padding: 8px 0; }
+.history li p { display: flex; justify-content: space-between; }
+.history li small { display: block; }
+.history li small.found { color: var(--accent-deep); }
+.paper-decision { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.paper-decision .input { flex: 1 1 220px; width: auto; }
+
+/* ---------- Repeat repairs: money laid end to end towards the price of a new one ---------- */
+
+.lanes { padding: 14px 20px; }
+.lane { display: grid; grid-template-columns: 200px minmax(0, 1fr) 150px; gap: 32px; align-items: center; padding: 14px 12px; border-radius: 10px; text-decoration: none; }
+.lane:hover, .lane[aria-current] { background: var(--soft); }
+.lane b { font-size: 18px; }
+.lane small { display: block; }
+.lane small.red { color: var(--red); }
+.lane-money { position: relative; display: flex; align-items: flex-end; height: 88px; padding-bottom: 22px; }
+.lane-money i { height: 22px; border-right: 2px solid var(--paper); background: var(--accent); }
+.lane-money [data-over] { position: absolute; background: var(--red); }
+.lane-money em { position: absolute; top: 0; bottom: 14px; padding-left: 8px; border-left: 1px solid var(--ink); font-size: 14px; font-style: normal; white-space: nowrap; }
+.lane-money em[data-flip] { padding: 0 8px 0 0; border: 0; border-right: 1px solid var(--ink); transform: translateX(-100%); }
+
+.chain { margin-top: 16px; padding: 22px 32px 26px; }
+.chain ol { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 28px; margin: 18px 0 0; padding: 0; list-style: none; }
+.chain li > * { display: block; }
+.chain li strong { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; }
+.chain li a { text-decoration: none; }
+.chain li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Warranties: the last days on a calendar ---------- */
+
+.warranties { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.calendar { padding: 18px 20px 20px; }
+.calendar-week, .calendar ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.calendar-week { padding-bottom: 8px; font-size: 14px; color: var(--ink-3); }
+.calendar-week span { padding-left: 10px; }
+.calendar ol { margin: 0; padding: 0; list-style: none; }
+.calendar li { min-height: 112px; padding: 8px 4px; border-top: 1px solid var(--line); }
+.calendar time { padding-left: 6px; font-size: 14px; color: var(--ink-3); }
+.calendar [data-outside] time { color: var(--context); }
+.calendar [data-today] time { font-weight: 500; color: var(--ink); }
+.calendar li a { display: block; margin-top: 5px; padding: 6px 8px; border-radius: 9px; background: var(--ground); font-size: 15px; line-height: 1.3; text-decoration: none; }
+.calendar li a:hover { background: var(--line-strong); }
+.calendar li a[aria-current] { background: var(--accent); color: #fff; }
+.calendar li a[aria-current] small { color: #e3e6ff; }
+.calendar li a > * { display: block; overflow: hidden; text-overflow: ellipsis; }
+.warranty { display: grid; gap: 16px; padding: 24px 28px 28px; }
+.warranty h2 { font-size: 18px; }
+.warranty > p strong { margin-right: 8px; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
+
+/* ---------- Vendors ---------- */
+
+.vendors td:nth-child(2) { width: 38%; }
+.vendors a { font-weight: 500; text-decoration: none; }
+.vendors a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vendors small:not(.narrow-only) { display: block; }
+.vendor-average { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 16px; align-items: center; }
+
+/* ---------- Owners: each building's month as one line of its budget ---------- */
+
+.owners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 64px; padding: 28px 32px 30px; }
+.owner header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.owner h2 { font-size: 20px; letter-spacing: -0.02em; }
+.owner li { display: grid; grid-template-columns: 136px minmax(0, 1fr) 76px; gap: 16px; align-items: center; padding: 9px 0; }
+.owner li a { text-decoration: none; }
+.owner li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.owner-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 16px; }
+.owner-notes section { padding: 22px 32px; }
+.owner-notes h2 { margin-bottom: 8px; font-size: 18px; }
+.owner-notes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; }
+.owner-notes li small { grid-column: 1 / -1; }
+.owner-notes li a { text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+
+@media (max-width: 1240px) {
+  .order-blocks, .invoices, .warranties { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .page-head > .actions > .input { flex: 1 1 140px; }
+  .queue-scale, .queue-row .queue-track { display: none; }
+  .queue-row { grid-template-columns: minmax(0, 1fr); gap: 7px; height: auto; padding: 12px 10px; }
+  .queue-what small { white-space: normal; }
+  .queue-status { display: flex; justify-content: space-between; gap: 12px; }
+  .finished .time-used { width: 80px; }
+  .finished th.time-used span { display: none; }
+  .finished th, .finished td { padding-inline: 8px 14px; }
+  .finished tr > :first-child { padding-left: 14px; }
+  .finished td a { white-space: nowrap; }
+
+  .order-clock, .order-blocks > section, .paper, .chain, .warranty, .owners, .owner-notes section { padding: 20px 18px; }
+  .order-clock li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .order-clock li p { grid-column: 1 / -1; }
+  /* Two long dates do not fit side by side. */
+  .track figcaption + .track-names span + span { display: none; }
+  .track-line + .track-names { height: auto; }
+  .track-line + .track-names span { display: block; position: static; transform: none; }
+  .order-reading { flex-direction: column; align-items: stretch; }
+  .order-reading .photo { width: 100%; }
+
+  .invoice-list { display: flex; gap: 6px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; }
+  .invoice-list li { flex: none; width: 290px; }
+  .invoice-list a > :not(.trade) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .paper-head { flex-direction: column; gap: 16px; }
+  .paper-pay { text-align: left; }
+  .finding header { flex-wrap: wrap; gap: 4px 12px; }
+  .paper-lines .num { width: 84px; }
+  .paper-decision > * { flex: 1 1 100%; }
+
+  .lanes { padding: 16px 6px; }
+  .lane { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; }
+  .lane-money { grid-row: 2; grid-column: 1 / -1; }
+  .chain .card-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .chain ol { grid-auto-flow: row; gap: 16px; }
+
+  /* On a phone the calendar becomes a list of its last days. */
+  .calendar-week, .calendar [data-empty] { display: none; }
+  .calendar ol { grid-template-columns: minmax(0, 1fr); }
+  .calendar li { min-height: 0; padding: 10px 0; border: 0; }
+
+  .vendors th, .vendors td { padding-inline: 14px; }
+  .vendors thead { display: none; }
+  .vendors tr { display: block; border-top: 1px solid var(--line); }
+  .vendors td:not(.wide-only) { display: block; width: auto; border: 0; }
+  .vendors td + td { padding-top: 0; }
+
+  .owners { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .owner header { flex-wrap: wrap; gap: 0 12px; }
+  .owner header p { white-space: nowrap; }
+  .owner li { grid-template-columns: 116px minmax(0, 1fr) 70px; gap: 12px; }
+  .owner-notes { grid-template-columns: minmax(0, 1fr); }
+}

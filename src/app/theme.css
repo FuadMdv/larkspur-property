@@ -1,0 +1,52 @@
+/* Font, colors and plain elements for every page. */
+
+@font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --ground: #f6f7f9;        /* the window */
+  --paper: #ffffff;
+  --soft: #f7f8fa;
+  --line: #eaecf0;
+  --line-strong: #dcdfe5;
+
+  --ink: #17191e;
+  --ink-2: #474c57;
+  --ink-3: #636976;
+  --context: #cfd4dc;       /* marks that are only there to compare with */
+
+  --accent: #2348e8;        /* the brand, buttons, and what the check found */
+  --accent-deep: #1c3cc9;
+  --saved: #0b8043;         /* money we did not pay, as text */
+  --saved-bright: #1dbf73;  /* the same in charts */
+  --red: #d92d2d;           /* late, over the budget or failed. Nothing else */
+
+  --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.4 var(--sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+b, h2, h3 { font-weight: 500; }
+i { font-style: normal; }
+small { font-size: 14px; color: var(--ink-3); }
+svg.lucide { width: 18px; height: 18px; flex: none; stroke-width: 1.75; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.red { color: var(--red); }
+.saved { color: var(--saved); }
+.found { color: var(--accent-deep); }
+.quiet { color: var(--ink-3); }
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--paper); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.button:hover:not(:disabled) { background: var(--soft); }
+.button:disabled { opacity: 0.6; cursor: default; }
+.button-main { border-color: transparent; background: var(--accent); color: #fff; }
+.button-main:hover:not(:disabled) { background: var(--accent-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

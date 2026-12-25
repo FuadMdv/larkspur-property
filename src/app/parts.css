@@ -1,0 +1,97 @@
+/* Cards, tables, controls and forms that several pages share. Tokens are in theme.css, the menu in shell.css. */
+
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+.page-head h1 { font-size: 31px; font-weight: 500; line-height: 1.15; letter-spacing: -0.035em; text-wrap: balance; }
+.page-head > :first-child > p { margin-top: 4px; color: var(--ink-3); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- A white card, the only kind of box ---------- */
+
+.card { min-width: 0; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--paper); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.card-head h2 { font-size: 18px; }
+.card h2:has(> svg) { display: flex; align-items: center; gap: 10px; }
+.card h2 > svg { color: var(--ink-3); }
+.card-head a { display: flex; align-items: center; gap: 5px; color: var(--ink-3); text-decoration: none; }
+.card-head a:hover { color: var(--ink); }
+.card-head ul { color: var(--ink-3); }
+
+/* ---------- Tables ---------- */
+
+.table { width: 100%; border-collapse: collapse; text-align: left; }
+.table th { padding: 18px 24px 10px; font-size: 14px; font-weight: 400; color: var(--ink-3); white-space: nowrap; }
+.table td { padding: 13px 24px; border-top: 1px solid var(--line); }
+.table tbody tr:hover { background: var(--soft); }
+.num { text-align: right; white-space: nowrap; }
+
+/* ---------- Controls ---------- */
+
+.segmented { display: inline-flex; padding: 3px; border-radius: 11px; background: #e6e8ed; }
+.segmented button, .segmented a { height: 38px; padding: 0 16px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); line-height: 38px; text-decoration: none; white-space: nowrap; }
+.segmented [aria-pressed="true"], .segmented [aria-current] { background: var(--paper); color: var(--ink); font-weight: 500; }
+
+/* ---------- Forms ---------- */
+
+.input { width: 100%; min-width: 0; min-height: 44px; padding: 9px 13px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--paper); }
+select.input { appearance: none; padding-right: 38px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23636976' stroke-width='1.8'%3E%3Cpath d='m1 1.500 5 5 5-5'/%3E%3C/svg%3E") right 14px center no-repeat; }
+.input:read-only:not(select) { background: var(--soft); }
+.actions > .input { width: auto; }
+textarea.input { resize: vertical; }
+.field { display: grid; gap: 5px; min-width: 0; margin: 0; padding: 0; border: 0; font-weight: 500; }
+.field .input { font-weight: 400; }
+.field legend { padding: 0 0 5px; }
+.field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.check { display: flex; align-items: center; gap: 9px; min-height: 32px; font-weight: 400; }
+.check input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); }
+.file { position: relative; cursor: pointer; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file:focus-within { outline: 2px solid var(--ink-3); outline-offset: 2px; }
+.stack { display: grid; gap: 16px; }
+.stack > .button { justify-self: start; }
+
+/* A form or details, opened over the right side of the screen. */
+.drawer { width: min(460px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); box-shadow: -16px 0 40px rgb(0 0 0 / 0.08); }
+.drawer::backdrop { background: rgb(20 20 22 / 0.18); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; height: 62px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+.drawer-body { padding: 20px; }
+
+/* ---------- Small shared parts ---------- */
+
+/* What kind of work it is, in front of a row. */
+.trade { display: grid; flex: none; place-items: center; width: 24px; height: 36px; color: var(--ink-2); }
+.with-trade { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.with-trade > :last-child { min-width: 0; }
+.with-trade small:not(.narrow-only) { display: block; }
+
+/* One solid line: how much of something is used up. */
+.bar { display: flex; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar i { background: var(--accent); }
+.bar [data-state="over"] { background: var(--red); }
+.bar [data-state="waiting"] { background: #a3a9b5; }
+.photo { display: block; width: 100%; height: auto; border-radius: 10px; }
+.facts > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 7px 0; }
+.facts dt { color: var(--ink-3); }
+.facts dd::first-letter { text-transform: uppercase; }
+blockquote { margin: 0; font-size: 20px; line-height: 1.45; }
+summary { width: fit-content; color: var(--ink-2); cursor: pointer; }
+summary:hover { color: var(--ink); }
+details > :not(summary) { margin-top: 12px; }
+
+.choices li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.choices li:first-child { border-top: 0; }
+.choices small { display: block; }
+.lines { width: 100%; border-collapse: collapse; }
+.lines td { padding: 9px 0; border-top: 1px solid var(--line); }
+.lines tbody tr:first-child td { border-top: 0; }
+.lines tfoot tr:first-child td { border-top-color: var(--ink); font-weight: 500; }
+.lines tfoot tr:last-child:not(:first-child) td { border-top: 0; padding-top: 0; font-size: 14px; color: var(--ink-3); }
+.lines + * { margin-top: 12px; }
+
+.narrow-only { display: none; }
+
+@media (max-width: 860px) {
+  .wide-only { display: none; }
+  .narrow-only { display: inline; }
+  .page-head { flex-direction: column; align-items: stretch; gap: 14px; }
+  .page-head h1 { font-size: 26px; }
+}
