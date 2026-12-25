@@ -100,3 +100,6 @@ const shared = globalThis as typeof globalThis & { demoDatabase?: Db };
 
 /** Null when no database is set. Then everything stays in memory. */
 export const database = (): Db | null => (process.env.DATABASE_URL ? (shared.demoDatabase ??= connect(process.env.DATABASE_URL)) : null);
+
+/** True on the public site, with or without a database. Vercel sets VERCEL on its servers. */
+export const isPublicDemo = () => Boolean(process.env.VERCEL) || database() !== null;

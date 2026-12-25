@@ -1,5 +1,5 @@
 import { createSampleData, type Tables } from "./seed";
-import { database, postgresState, type SharedState } from "./shared-state";
+import { database, isPublicDemo, postgresState, type SharedState } from "./shared-state";
 
 // The only file that touches stored data. For a real manager the same four functions work on the tables in
 // supabase/migrations. The data sits on globalThis because Next loads this module once for pages and once for API routes.
@@ -12,7 +12,7 @@ function sharedTables(): SharedState<Tables> | null {
 }
 
 /** The public demo is open to strangers, so nobody can put a photo there for others to see. */
-export const acceptsPhotos = () => database() === null;
+export const acceptsPhotos = () => !isPublicDemo();
 
 const inMemory = () => (shared.larkspurTables ??= createSampleData());
 
