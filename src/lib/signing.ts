@@ -1,14 +1,10 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
-const memory = globalThis as typeof globalThis & { larkspurSecret?: string };
+// Outside a build, in tests for example, there is no release key.
+const startKey = randomBytes(32).toString("hex");
 
-/** Without APP_SECRET each start gets its own random key, so links and sign-ins end when the server restarts. */
-function secret() {
-  if (process.env.APP_SECRET) return process.env.APP_SECRET;
-  // Several servers with a key each would not accept each other's links.
-  if (process.env.DATABASE_URL) throw new Error("Set APP_SECRET as well when DATABASE_URL is set");
-  return (memory.larkspurSecret ??= randomBytes(32).toString("hex"));
-}
+/** Without APP_SECRET the key of this release signs, so links and sign-ins end with the next release. */
+const secret = () => process.env.APP_SECRET || process.env.RELEASE_KEY || startKey;
 
 const signature = (purpose: string, text: string) => createHmac("sha256", secret()).update(`${purpose}:${text}`).digest("base64url");
 

@@ -84,7 +84,8 @@ the model; for that, run the same messages with a key.
 On a host with several servers the demo needs one Postgres database, or each server would show its own data.
 
 1. Run `supabase/migrations/0004_public_demo.sql` in the database. The demo needs no other table.
-2. Set `DATABASE_URL` and `APP_SECRET` on the host, and `ANTHROPIC_API_KEY` for live answers.
+2. Set `DATABASE_URL` on the host, and `ANTHROPIC_API_KEY` for live answers. Without `APP_SECRET` vendor links and sign-ins last until
+   the next release.
 
 The whole state is one row (`src/lib/shared-state.ts`), and it starts over every day at 8:00 UTC and with every release. One change is
 saved at a time. That is enough for a demo. A real customer gets the tables from the other migration files.
