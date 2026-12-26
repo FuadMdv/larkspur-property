@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { InvoiceCheck } from "@/components/InvoiceCheck";
-import { Photo } from "@/components/Photo";
 import { CostChart } from "@/components/CostChart";
 import { PageHead } from "@/components/ui";
 import { dollars } from "@/lib/money";
@@ -31,7 +30,6 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           {list.map((invoice) => (
             <li key={invoice.id}>
               <Link href={`/invoices?id=${invoice.id}`} aria-current={invoice.id === open?.id || undefined} scroll={false}>
-                <Photo src={invoice.photo} width={52} height={52} />
                 <b>{invoice.vendorName}</b><span>{dollars(invoice.check.invoicedCents)}</span>
                 <small>{invoice.place}</small><InvoiceMark invoice={invoice} />
               </Link>

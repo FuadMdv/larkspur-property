@@ -2,7 +2,6 @@ import Link from "next/link";
 import { startBy, visitTime } from "@/lib/timing";
 import type { Status } from "@/lib/progress";
 import type { OrderRow } from "@/lib/views/manager";
-import { Photo } from "./Photo";
 
 /** What an open repair waits for, from left to right. The booked ones are the most, so they get two columns. */
 const COLUMNS: { title: string; statuses: Status[]; isWide?: true }[] = [
@@ -33,7 +32,6 @@ function OrderCard({ order }: { order: OrderRow }) {
   const isBad = !order.startedAt && (order.isLate || order.willBeLate);
   return (
     <Link className="order-card" href={`/orders/${order.id}`}>
-      <Photo src={order.photo} width={230} height={118} />
       <b>{order.place}</b>
       <p>{order.summary}</p>
       <small className={isBad ? "red" : undefined}>{note(order)}</small>

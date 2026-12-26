@@ -6,7 +6,7 @@ import { dayOf, formatLongDay, now } from "@/lib/clock";
 import { acceptsPhotos } from "@/lib/db";
 import { requirePage } from "@/lib/session";
 import { listInvoices, listOrders, listPlaces } from "@/lib/views/manager";
-import { billsToDecide, listHomeBuildings } from "@/lib/views/today";
+import { billsToDecide, currentMonth, listHomeBuildings } from "@/lib/views/today";
 
 /** Answers: which building needs me now, and which bill should not be paid as it came? */
 export default async function TodayPage() {
@@ -23,7 +23,7 @@ export default async function TodayPage() {
         </div>
         <NewRequest tenants={tenants} sampleMessage={SAVED_MESSAGE} acceptsPhotos={acceptsPhotos()} />
       </header>
-      <Buildings buildings={await listHomeBuildings(open)} />
+      <Buildings buildings={await listHomeBuildings(open, invoices)} month={currentMonth(invoices)} />
       <BillsToCheck bills={billsToDecide(invoices)} />
     </div>
   );

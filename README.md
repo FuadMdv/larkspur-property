@@ -3,19 +3,18 @@
 A maintenance desk for a property manager with 600 apartments in 14 buildings. A tenant's message becomes a work order
 with a deadline, a vendor and a price check before work starts. When the invoice arrives, it is laid against the agreed
 estimate and the past repairs of the same thing. Larkspur and everyone in it are made up.
-Photos are linked from Unsplash.
 
 Next.js 16, React 19, TypeScript, Zod, Vitest. Data lives in memory, or in one Postgres
 row for the public demo. The manager's own tables with row level security are ready and tested.
 
-![The building that needs work first, the next five, and a bill to check](docs/home.png)
+![What each building was billed this month, the next repair in each, and a bill to check](docs/home.png)
 
 ## Screens
 
 | Screen | What it does |
 | --- | --- |
-| `/` Today | One building large with the repairs open in it, all 14 below: a click changes the building, a late one is marked in red. Beside it the bill to check: a wrong amount is struck out, the right one stands next to it with the reason, and accepting a line redoes the sum |
-| `/orders` | Open work as a board, from needing a vendor to work started, each card with the photo of what broke. Filters offer only what is in the list. Finished work shows how much of its time each job used |
+| `/` Today | A line for each building: what it was billed this month, the part held back and its next repair, a late one in red. Beside it the bill to check: a wrong amount is struck out, the right one stands next to it with the reason, and accepting a line redoes the sum |
+| `/orders` | Open work as a board, from needing a vendor to work started. Filters offer only what is in the list. Finished work shows how much of its time each job used |
 | `/orders/W-1194` | One order: the time left as one line, the tenant's words next to the facts read from them, the vendor and the estimate |
 | `/invoices` | One bill with the dates or prices that prove each finding. The manager lets a finding go, holds the bill or approves it, with a written reason. A second tab holds the year of bills with the part that was not paid |
 | `/repeats` | Things that keep breaking: the money spent on repairs against the price of a new one |

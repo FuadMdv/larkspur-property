@@ -1,10 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Photo } from "@/components/Photo";
 import { SpendBar } from "@/components/SpendBar";
 import { PageHead } from "@/components/ui";
 import { dollars } from "@/lib/money";
-import { buildingPhoto } from "@/lib/photos";
 import { requirePage } from "@/lib/session";
 import { listOrders, type OrderRow } from "@/lib/views/manager";
 import { listOwners, type BuildingSpend, type OwnerRow } from "@/lib/views/owner";
@@ -43,7 +41,6 @@ function BuildingTile({ building }: { building: BuildingSpend }) {
   const over = spentCents - budgetCents;
   return (
     <Link className="owner-building" href={`/orders?show=done&building=${id}`}>
-      <Photo src={buildingPhoto(id)} width={210} height={92} />
       <b>{name}</b>
       <SpendBar building={building} />
       <small className={over > 0 ? "red" : undefined}>{over > 0 ? `${dollars(over)} over ${dollars(budgetCents)}` : `${dollars(spentCents)} of ${dollars(budgetCents)}`}</small>

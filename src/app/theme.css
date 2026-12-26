@@ -16,6 +16,7 @@
 
   --accent: #2348e8;        /* the brand, buttons, and what the check found */
   --accent-deep: #1c3cc9;
+  --held: #a9bbff;           /* the part of a bill we do not pay, in the bars */
   --saved: #0b8043;         /* money we did not pay, as text */
   --saved-bright: #1dbf73;  /* the same in charts */
   --red: #d92d2d;           /* late, over the budget or failed. Nothing else */

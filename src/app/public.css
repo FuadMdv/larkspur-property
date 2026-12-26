@@ -46,8 +46,7 @@
 
 .owner-question { display: grid; gap: 24px; }
 .owner-question + .owner-question { margin-top: 48px; }
-.owner-question .cover { width: 100%; height: auto; margin-top: 22px; border-radius: 14px; }
-.owner-question .cover + p { max-width: 32em; margin-top: 18px; font-size: 18px; color: var(--ink-2); }
+.owner-question h1 + p { max-width: 32em; margin-top: 18px; font-size: 18px; color: var(--ink-2); }
 .owner-buildings { margin-top: 48px; }
 .owner-buildings > ul { margin-top: 10px; }
 .owner-buildings > ul li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding: 12px 0; }

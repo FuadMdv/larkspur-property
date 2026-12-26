@@ -1,53 +1,56 @@
-import { ArrowRight, CircleCheck } from "lucide-react";
+"use client";
+
+import { Building2, ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { Photo } from "@/components/Photo";
+import { useState } from "react";
+import { dollars } from "@/lib/money";
 import { startBy } from "@/lib/timing";
+import type { MonthTotal } from "@/lib/types";
 import type { OrderRow } from "@/lib/views/manager";
 import type { HomeBuilding } from "@/lib/views/today";
 
-/** The large photo takes four places of nine, so five more buildings fit around it. */
-const AROUND = 5;
+const ROWS = 9;
 
-/** The buildings with something broken. The one that runs out of time first is large. */
-export function Buildings({ buildings }: { buildings: HomeBuilding[] }) {
-  const [first, ...rest] = buildings;
-  const broken = rest.filter(({ orders }) => orders.length > 0);
+/** Every building on one line: what its repairs cost this month, and the repair that has to start first. */
+export function Buildings({ buildings, month }: { buildings: HomeBuilding[]; month: MonthTotal }) {
+  const [isOpen, setOpen] = useState(false);
+  const shown = isOpen ? buildings : buildings.slice(0, ROWS);
+  const most = Math.max(1, ...shown.map(({ billedCents }) => billedCents));
+
   return (
-    <div className="buildings">
-      <section className="building">
-        <Photo className="building-photo" src={first.photo} alt={first.name} width={620} height={560} isFirst />
-        <div className="building-work">
-          <header><h2>{first.name}</h2><p>{first.district}, {first.apartments} apartments</p></header>
-          {first.orders.map((order) => <Repair key={order.id} order={order} />)}
-          {first.orders.length === 0 && <p className="building-quiet"><CircleCheck />Nothing is broken in any building</p>}
-        </div>
-      </section>
-      {broken.slice(0, AROUND).map((building) => <Tile key={building.id} building={building} />)}
-      {broken.length > AROUND && <Link className="buildings-more" href="/orders">{broken.length - AROUND} more buildings have repairs <ArrowRight /></Link>}
-    </div>
+    <section className="card buildings">
+      <header className="card-head">
+        <h2><Building2 />Buildings</h2>
+        <ul><li><i />Pay</li><li><i data-held />Held back</li></ul>
+      </header>
+      <p className="buildings-total"><strong>{dollars(month.billedCents)}</strong> billed this month, <b>{dollars(month.heldCents)}</b> held back</p>
+      <ul className="building-list">
+        {shown.map((building) => <Row key={building.id} building={building} most={most} />)}
+      </ul>
+      {shown.length < buildings.length && <button className="buildings-more" onClick={() => setOpen(true)}>Show all {buildings.length} buildings <ChevronDown /></button>}
+    </section>
   );
 }
 
-/** A smaller building opens the repair that has to start first. */
-function Tile({ building: { name, photo, orders } }: { building: HomeBuilding }) {
-  const [order] = orders;
+function Row({ building: { id, name, district, orders, billedCents, heldCents }, most }: { building: HomeBuilding; most: number }) {
+  const [next] = orders;
   return (
-    <Link className="tile" href={`/orders/${order.id}`}>
-      <Photo src={photo} width={300} height={190} />
-      <b>{name}</b>
-      <span>{order.summary}</span>
-      <small className={isOverdue(order) ? "red" : undefined}>{startBy(order)}{orders.length > 1 && `, ${orders.length} repairs`}</small>
-    </Link>
-  );
-}
-
-function Repair({ order }: { order: OrderRow }) {
-  return (
-    <Link className="building-repair" href={`/orders/${order.id}`}>
-      <Photo src={order.photo} width={64} height={64} />
-      <span><b>{order.summary}</b><small>{order.place}, {order.vendorName ?? "no vendor yet"}</small></span>
-      <strong className={isOverdue(order) ? "red" : undefined}>{startBy(order)}</strong>
-    </Link>
+    <li>
+      <Link href={next ? `/orders/${next.id}` : `/orders?building=${id}&show=done`}>
+        <span className="building-name"><b>{name}</b><small>{district}</small></span>
+        <span className="building-bills">
+          <span className="building-bar" style={{ width: `${(billedCents / most) * 100}%` }}>
+            <i style={{ flexGrow: billedCents - heldCents }} />
+            {heldCents > 0 && <i data-held style={{ flexGrow: heldCents }} />}
+          </span>
+          <span>{billedCents ? dollars(billedCents) : "No bills"}</span>
+        </span>
+        <span className="building-next">
+          <b>{next?.summary ?? "Nothing broken"}</b>
+          {next && <small className={isOverdue(next) ? "red" : undefined}>{startBy(next)}{orders.length > 1 && `, ${orders.length} repairs`}</small>}
+        </span>
+      </Link>
+    </li>
   );
 }
 

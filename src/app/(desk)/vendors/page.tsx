@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { Photo } from "@/components/Photo";
 import { PageHead } from "@/components/ui";
 import { TRADES } from "@/lib/catalog";
 import { formatDate, formatSpan } from "@/lib/clock";
 import { dollars } from "@/lib/money";
-import { vendorPhoto } from "@/lib/photos";
 import { requirePage } from "@/lib/session";
 import { listVendors, type VendorRow } from "@/lib/views/manager";
 
@@ -24,10 +22,9 @@ export default async function VendorsPage() {
 }
 
 function VendorCard({ vendor }: { vendor: VendorRow }) {
-  const { id, name, trades, averageResponseHours: average, openJobs, lateJobs, questionedCents } = vendor;
+  const { name, trades, averageResponseHours: average, openJobs, lateJobs, questionedCents } = vendor;
   return (
     <Link className="card vendor" href={`/orders?show=done&q=${encodeURIComponent(name)}`}>
-      <Photo src={vendorPhoto(id)} width={150} height={210} />
       <div>
         <h2>{name}</h2>
         <small>{trades.map((trade) => TRADES[trade]).join(", ")}</small>

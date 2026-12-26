@@ -1,10 +1,8 @@
 import { OwnerAnswer } from "@/components/OwnerAnswer";
-import { Photo } from "@/components/Photo";
 import { PublicPage } from "@/components/PublicPage";
 import { SpendBar } from "@/components/SpendBar";
 import { formatWhen } from "@/lib/clock";
 import { dollars } from "@/lib/money";
-import { buildingPhoto } from "@/lib/photos";
 import { requirePage } from "@/lib/session";
 import { ownerHome } from "@/lib/views/owner";
 
@@ -19,7 +17,6 @@ export default async function OwnerPage() {
         <section key={q.estimateId} className="owner-question">
           <div>
             <h1>{dollars(q.totalCents)} for {q.place}</h1>
-            <Photo src={q.photo} alt={q.place} width={560} height={300} isFirst />
             <p>{q.summary}. {q.vendorName} can start as soon as you say yes. The work should start by {formatWhen(q.dueAt)}.</p>
           </div>
           <div className="card public-task">
@@ -39,7 +36,7 @@ export default async function OwnerPage() {
         <ul>
           {buildings.map((building) => (
             <li key={building.id}>
-              <span className="with-trade"><Photo src={buildingPhoto(building.id)} width={60} height={44} /><b>{building.name}</b></span>
+              <b>{building.name}</b>
               <SpendBar building={building} />
               <span className="num">{dollars(building.spentCents)} <span className="quiet">of {dollars(building.budgetCents)}</span></span>
             </li>

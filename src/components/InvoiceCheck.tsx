@@ -9,7 +9,6 @@ import { dollars } from "@/lib/money";
 import { proofsOf } from "@/lib/proof";
 import type { LinePrice } from "@/lib/price-check";
 import type { InvoiceRow } from "@/lib/views/manager";
-import { Photo } from "./Photo";
 import { ProofFacts } from "./ProofFacts";
 import { RepairHistory } from "./RepairHistory";
 import { useSend } from "./use-send";
@@ -33,7 +32,6 @@ export function InvoiceCheck({ invoice }: { invoice: InvoiceRow }) {
   return (
     <article className="card paper">
       <header className="paper-head">
-        <Photo src={invoice.photo} alt={invoice.itemName} width={150} height={104} />
         <div>
           <h2>{invoice.vendorName}</h2>
           <p>{invoice.summary}, <Link href={`/orders/${invoice.orderId}`}>{invoice.place}</Link></p>

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Photo } from "@/components/Photo";
 import { PageHead } from "@/components/ui";
 import { formatDate } from "@/lib/clock";
 import { dollars } from "@/lib/money";
@@ -52,7 +51,6 @@ function RepeatCard({ chain, isChosen }: { chain: ChainRow; isChosen: boolean })
 
   return (
     <Link className="card repeat" href={`/repeats?id=${chain.orderId}`} aria-current={isChosen || undefined} scroll={false}>
-      <Photo src={chain.photo} alt={chain.itemName} width={380} height={230} />
       <div>
         <h2>{chain.itemName}</h2>
         <small>{chain.place}</small>

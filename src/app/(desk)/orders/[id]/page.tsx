@@ -54,7 +54,7 @@ function MessageRead({ detail: { order, row, tenant, itemName } }: { detail: Ord
       <h2><MessageSquareText />{order.source === "Phone" ? `Notes from the call with ${tenant.name}` : `${tenant.name} wrote`}</h2>
       <blockquote>{order.message}</blockquote>
       <div className="order-reading">
-        <Photo src={row.photo} alt={order.summary} width={250} height={210} />
+        {row.photo && <Photo src={row.photo} alt={order.summary} width={250} height={210} />}
         <Facts facts={[
           ["Broken", itemName],
           ["Problem", problemName(order.problem)],

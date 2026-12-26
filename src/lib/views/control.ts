@@ -4,7 +4,6 @@ import { readAll, type Snapshot } from "../db";
 import { estimateTotal, find, pastRepairs, placeName } from "../facts";
 import type { PastRepair } from "../history";
 import { totalCents } from "../money";
-import { itemPhoto } from "../photos";
 import { isOpen } from "../progress";
 import { chainCost, repairChain, type ChainCost } from "../repeats";
 import type { WorkOrder } from "../types";
@@ -12,7 +11,7 @@ import { endsWithin, equipmentFor, liveWarranties, warrantiesFor, type Warranty 
 
 // Repeat repairs and warranties across all buildings, for the manager.
 
-export type WarrantyRow = Warranty & { byName: string; place: string; itemName: string; photo: string };
+export type WarrantyRow = Warranty & { byName: string; place: string; itemName: string };
 
 function warrantyRow(data: Snapshot, warranty: Warranty): WarrantyRow {
   return {
@@ -20,7 +19,6 @@ function warrantyRow(data: Snapshot, warranty: Warranty): WarrantyRow {
     byName: warranty.source === "vendor" ? find(data.vendors, warranty.by, "vendor").name : warranty.by,
     place: placeName(find(data.buildings, warranty.buildingId, "building"), warranty.unit),
     itemName: itemName(warranty.item),
-    photo: itemPhoto(warranty.item, warranty.buildingId),
   };
 }
 
@@ -43,7 +41,6 @@ export type ChainRow = ChainCost & {
   orderId: string;
   place: string;
   itemName: string;
-  photo: string;
   isOpen: boolean;
   /** Oldest first. */
   repairs: ChainRepair[];
@@ -68,7 +65,6 @@ export function orderChain(data: Snapshot, order: WorkOrder, repairs: PastRepair
     orderId: order.id,
     place: placeName(find(data.buildings, order.buildingId, "building"), order.unit),
     itemName: itemName(order.item),
-    photo: itemPhoto(order.item, order.buildingId),
     isOpen: isOpen(order),
     repairs: [
       ...earlier.map((r) => ({ orderId: r.orderId, summary: r.summary, vendorName: vendorName(r.vendorId), day: dayOf(r.finishedAt), paidCents: r.paidCents, isNewest: false })),

@@ -13,11 +13,10 @@
 .board-column h2 span { margin-left: 4px; font-weight: 400; color: var(--ink-3); }
 .board-column > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .board-column[data-wide] > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.order-card { display: block; padding: 6px 6px 12px; border-radius: 12px; background: var(--paper); line-height: 1.35; text-decoration: none; transition: box-shadow 150ms, transform 150ms; }
+.order-card { display: block; padding: 13px 14px; border-radius: 12px; background: var(--paper); line-height: 1.35; text-decoration: none; transition: box-shadow 150ms, transform 150ms; }
 .order-card:hover { box-shadow: 0 6px 18px rgb(23 25 30 / 0.1); transform: translateY(-2px); }
-.order-card .cover { width: 100%; height: 112px; margin-bottom: 9px; border-radius: 8px; }
-.order-card > :not(.cover) { display: block; margin-inline: 7px; }
-.order-card p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.order-card > * { display: block; }
+.order-card p { margin-top: 2px; color: var(--ink-2); }
 .order-card small { margin-top: 5px; }
 .order-card small.red { color: var(--red); }
 
@@ -64,16 +63,15 @@
 /* ---------- Invoices: the list, and one bill with the proof of what is wrong ---------- */
 
 .invoices { display: grid; grid-template-columns: 362px minmax(0, 1fr); gap: 16px; align-items: start; }
-.invoice-list a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 14px; text-decoration: none; transition: background-color 150ms; }
+.invoice-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; padding: 10px 14px; border-radius: 14px; text-decoration: none; transition: background-color 150ms; }
 .invoice-list a:hover { background: #e9ebef; }
 .invoice-list a[aria-current] { background: var(--paper); }
-.invoice-list .cover { grid-row: span 2; }
-.invoice-list a > :nth-child(3), .invoice-list a > :nth-child(5) { text-align: right; }
+.invoice-list a > :nth-child(even) { text-align: right; }
 .invoice-list small.saved { color: var(--saved); }
 
 .paper { padding: 28px 32px 26px; }
 .paper-head { display: flex; gap: 22px; align-items: center; }
-.paper-head > :nth-child(2) { flex: 1; }
+.paper-head > :first-child { flex: 1; }
 .paper-head h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.03em; }
 .paper-head p { color: var(--ink-3); }
 .paper-head a { text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
@@ -115,8 +113,7 @@
 .repeat { display: block; padding: 8px; text-decoration: none; transition: border-color 150ms; }
 .repeat:hover { border-color: #b9c0cc; }
 .repeat[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.repeat .cover { width: 100%; height: 230px; border-radius: 9px; }
-.repeat > div { padding: 16px 12px 12px; }
+.repeat > div { padding: 14px; }
 .repeat h2 { font-size: 20px; letter-spacing: -0.02em; }
 .repeat-sums { display: flex; gap: 28px; margin: 14px 0 12px; color: var(--ink-3); }
 .repeat-sums strong { display: block; font-size: 30px; font-weight: 500; line-height: 1.15; letter-spacing: -0.04em; color: var(--ink); }
@@ -138,7 +135,7 @@
 .calendar-week { padding-bottom: 8px; font-size: 14px; color: var(--ink-3); }
 .calendar-week span { padding-left: 10px; }
 .calendar ol { margin: 0; padding: 0; list-style: none; }
-.calendar li { min-height: 64px; padding: 6px 4px; border-top: 1px solid var(--line); }
+.calendar li { min-height: 92px; padding: 6px 4px; border-top: 1px solid var(--line); }
 .calendar time { padding-left: 6px; font-size: 14px; color: var(--ink-3); }
 .calendar [data-outside] time { color: var(--context); }
 .calendar [data-today] time { font-weight: 500; color: var(--ink); }
@@ -146,10 +143,8 @@
 .calendar li a:hover { background: var(--line-strong); }
 .calendar li a[aria-current] { background: var(--accent); color: #fff; }
 .calendar li a > * { display: block; overflow: hidden; text-overflow: ellipsis; }
-.calendar li a .cover { width: 100%; height: 40px; border-radius: 7px; }
-.calendar li a b { padding: 3px 5px 2px; }
+.calendar li a b { padding: 5px 7px; font-weight: 500; }
 .warranty { display: grid; gap: 16px; padding: 24px 28px 28px; }
-.warranty > .cover { width: calc(100% + 40px); margin: -16px -20px 4px; }
 .warranty h2 { font-size: 18px; }
 .warranty > p strong { margin-right: 8px; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
 
@@ -158,10 +153,9 @@
 .vendors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .vendor { display: flex; gap: 18px; height: 100%; padding: 8px; text-decoration: none; transition: border-color 150ms; }
 .vendor:hover { border-color: #b9c0cc; }
-.vendor .cover { width: 132px; height: auto; min-height: 214px; }
-.vendor > div { display: flex; flex-direction: column; min-width: 0; padding: 10px 8px 8px 0; }
+.vendor > div { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px; }
 .vendor h2 { font-size: 18px; line-height: 1.25; }
-.vendor-speed { margin: auto 0 10px; }
+.vendor-speed { margin: 18px 0 10px; }
 .vendor-speed strong { display: block; font-size: 32px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; white-space: nowrap; }
 
 /* ---------- Owners: their buildings, each with its budget ---------- */
@@ -176,9 +170,8 @@
 .owner header a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .owner header svg { margin-left: 6px; vertical-align: -4px; }
 .owner ul { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 14px; }
-.owner-building { display: grid; gap: 5px; text-decoration: none; }
-.owner-building .cover { width: 100%; height: 88px; transition: opacity 150ms; }
-.owner-building:hover .cover { opacity: 0.85; }
+.owner-building { display: grid; gap: 7px; height: 100%; padding: 14px 16px; border-radius: 12px; background: var(--ground); text-decoration: none; transition: background-color 150ms; }
+.owner-building:hover { background: var(--line); }
 .owner-building .bar { height: 6px; }
 .owner-building small.red { color: var(--red); }
 
@@ -191,7 +184,6 @@
 @media (max-width: 860px) {
   .page-head > .actions > .input { flex: 1 1 140px; }
   .finished .time-used { width: 64px; }
-  .finished .cover { display: none; }
   .finished th.time-used span { display: none; }
   .finished th, .finished td { padding-inline: 8px 14px; }
   .finished tr > :first-child { padding-left: 14px; }
@@ -208,7 +200,7 @@
 
   .invoice-list { display: flex; gap: 6px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; }
   .invoice-list li { flex: none; width: 290px; }
-  .invoice-list a > :not(.cover) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .invoice-list a > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .paper-head { flex-direction: column; gap: 16px; }
   .paper-pay { text-align: left; }
   .finding header { flex-wrap: wrap; gap: 4px 12px; }
@@ -226,11 +218,8 @@
 
   .board, .board-column[data-wide] > div { grid-template-columns: minmax(0, 1fr); }
   .board-column[data-empty] { display: none; }
-  .order-card .cover { height: 150px; }
   .repeats, .vendors { grid-template-columns: minmax(0, 1fr); }
   .owner { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
   .owner ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
-  .paper-head > .cover { width: 100%; height: 150px; }
   .calendar li a { display: flex; align-items: center; gap: 8px; }
-  .calendar li a .cover { width: 72px; }
 }
