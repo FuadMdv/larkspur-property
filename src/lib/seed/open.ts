@@ -28,7 +28,7 @@ export const openJobs: OpenJob[] = [
   { id: "W-1189", place: ["platt", "604", "Vera Kline"], item: "window", problem: "not_working", summary: "Bedroom window does not close fully", location: "Bedroom", source: "Tenant page", mayEnter: true, pets: "One cat, stays in the bedroom",
     message: "Bedroom window won't close the last half inch and it gets cold at night. There is a cat in the bedroom, please don't let her out.",
     reported: "2026-12-14 12:05", vendor: "kestrel", assigned: "2026-12-14 12:30", visit: ["2026-12-17 13:00", "2026-12-17 15:00"], estimate: [labor(1.5, 70), part("Window hinge", 34)], estimateSent: "2026-12-14 16:45" },
-  { id: "W-1190", place: ["birch", "1F", "Milo Santander"], item: "fridge", problem: "fridge_warm", summary: "Fridge is warm, the freezer still works", location: "Kitchen", photo: photo("1536353284924-9220c464e262"), source: "Tenant page", mayEnter: true,
+  { id: "W-1190", place: ["birch", "1F", "Milo Santander"], item: "fridge", problem: "fridge_warm", summary: "Fridge is warm, the freezer still works", location: "Kitchen", photo: photo("1629042306548-1bfb25a3ff78"), source: "Tenant page", mayEnter: true,
     message: "The fridge part is warm since this morning, milk went bad. Freezer is ok. I moved the food to a cooler.",
     reported: "2026-12-14 14:30", vendor: "cedar", assigned: "2026-12-14 15:00", visit: ["2026-12-15 12:30", "2026-12-15 14:00"], estimate: [call(), labor(1.5), part("Evaporator fan", 142)], estimateSent: "2026-12-14 17:05" },
   { id: "W-1191", place: ["wynkoop", "512", "Harriet Moss"], oneBathroom: false, item: "water_heater", problem: "no_hot_water", summary: "No hot water, the heater tank is rusted through", location: "Utility closet", source: "Tenant page", mayEnter: true,

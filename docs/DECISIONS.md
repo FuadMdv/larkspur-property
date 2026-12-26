@@ -13,8 +13,8 @@ needs them, and a chart built from those few would show a year that never happen
 **Small jobs of the house technician are in the sample.** They make the list of finished work look like a real one. They have no
 vendor and no invoice, so they never enter the price history.
 
-**Time has its own screen.** Work orders are drawn on a scale where today is wide and the next days are narrow. A four-hour
-emergency and a five-day job can then share one picture.
+**Open work is a board with photos.** A manager asks two things: what is broken, and what does it wait for. The photo answers the
+first and the column the second. Inside a column the nearest deadline is on top.
 
 **Each color has one meaning.** Indigo is the product: buttons, billed money, what the check found. Green is money we did not have to pay. Red is only for late work, a broken budget or a failure, so it stands out when it appears.
 

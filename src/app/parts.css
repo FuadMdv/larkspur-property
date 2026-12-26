@@ -57,8 +57,8 @@ textarea.input { resize: vertical; }
 
 /* ---------- Small shared parts ---------- */
 
-/* What kind of work it is, in front of a row. */
-.trade { display: grid; flex: none; place-items: center; width: 24px; height: 36px; color: var(--ink-2); }
+/* A photo cropped to its place. */
+.cover { display: block; flex: none; border-radius: 10px; background: var(--line); object-fit: cover; }
 .with-trade { display: flex; align-items: center; gap: 13px; min-width: 0; }
 .with-trade > :last-child { min-width: 0; }
 .with-trade small:not(.narrow-only) { display: block; }

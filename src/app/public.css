@@ -46,7 +46,8 @@
 
 .owner-question { display: grid; gap: 24px; }
 .owner-question + .owner-question { margin-top: 48px; }
-.owner-question h1 + p { max-width: 32em; margin-top: 14px; font-size: 18px; color: var(--ink-2); }
+.owner-question .cover { width: 100%; height: auto; margin-top: 22px; border-radius: 14px; }
+.owner-question .cover + p { max-width: 32em; margin-top: 18px; font-size: 18px; color: var(--ink-2); }
 .owner-buildings { margin-top: 48px; }
 .owner-buildings > ul { margin-top: 10px; }
 .owner-buildings > ul li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding: 12px 0; }
@@ -59,7 +60,7 @@
   .tenant { grid-template-columns: minmax(0, 1fr) 460px; gap: 72px; }
   .job { grid-template-columns: minmax(0, 1fr) 550px; gap: 56px; }
   .owner-question { grid-template-columns: minmax(0, 1fr) 440px; gap: 72px; align-items: start; }
-  .owner-buildings > ul li { grid-template-columns: 160px minmax(0, 1fr) 160px; }
+  .owner-buildings > ul li { grid-template-columns: 210px minmax(0, 1fr) 160px; }
   .owner-buildings .bar { grid-column: 2; grid-row: 1; }
 }
 @media (max-width: 860px) {

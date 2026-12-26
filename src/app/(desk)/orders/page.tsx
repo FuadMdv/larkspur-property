@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FinishedWork } from "@/components/FinishedWork";
 import { OrderFilters } from "@/components/OrderFilters";
-import { Queue } from "@/components/Queue";
+import { Board } from "@/components/Board";
 import { PageHead } from "@/components/ui";
 import { requirePage } from "@/lib/session";
 import { listOrders, listPlaces, type OrderFilter } from "@/lib/views/manager";
@@ -17,7 +17,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const [orders, all, { buildings }] = await Promise.all([listOrders(filter), listOrders({ show: filter.show }), listPlaces()]);
   const isDone = filter.show === "done";
   const waiting = orders.filter((o) => o.needsYou).length;
-  const openNote = `${orders.length} open, the nearest deadline first.${waiting ? ` ${waiting} ${waiting === 1 ? "needs" : "need"} you.` : ""}`;
+  const openNote = `${orders.length} open.${waiting ? ` ${waiting} ${waiting === 1 ? "needs" : "need"} you.` : ""}`;
   const shown = Math.max(PAGE, Number(query.shown) || 0);
   const more = new URLSearchParams({ ...filter, shown: String(shown + PAGE) });
 
@@ -28,7 +28,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         <OrderFilters filter={filter} buildings={buildings.filter((b) => all.some((o) => o.buildingId === b.id))} trades={new Set(all.map((o) => o.trade))} urgencies={new Set(all.map((o) => o.urgency))} />
       </PageHead>
       {filter.q && <p className="search-note">Results for &ldquo;{filter.q}&rdquo;.</p>}
-      {orders.length === 0 ? <p className="card empty">No work order fits these choices. <Link href={isDone ? "/orders?show=done" : "/orders"}>Show all</Link></p> : isDone ? <FinishedWork orders={orders.slice(0, shown)} /> : <Queue orders={orders} />}
+      {orders.length === 0 ? <p className="card empty">No work order fits these choices. <Link href={isDone ? "/orders?show=done" : "/orders"}>Show all</Link></p> : isDone ? <FinishedWork orders={orders.slice(0, shown)} /> : <Board orders={orders} />}
       {isDone && shown < orders.length && <Link className="button more-rows" href={`/orders?${more}`} scroll={false}>Show {Math.min(PAGE, orders.length - shown)} more</Link>}
     </>
   );

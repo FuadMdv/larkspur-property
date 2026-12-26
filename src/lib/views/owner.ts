@@ -2,6 +2,7 @@ import { dayOf, now } from "../clock";
 import { readAll, type Snapshot } from "../db";
 import { apartmentsIn, currentEstimate, find, placeName } from "../facts";
 import { lineCents, totalCents } from "../money";
+import { buildingPhoto } from "../photos";
 import { isOpen } from "../progress";
 import type { Estimate } from "../types";
 
@@ -47,7 +48,7 @@ export async function ownerHome(ownerId: string) {
     if (!estimate || estimate.status !== "waiting_owner" || !estimate.ownerAskedAt) return [];
     const building = find(data.buildings, order.buildingId, "building");
     return {
-      estimateId: estimate.id, orderId: order.id, place: placeName(building, order.unit), summary: order.summary, dueAt: order.dueAt, askedAt: estimate.ownerAskedAt,
+      estimateId: estimate.id, orderId: order.id, place: placeName(building, order.unit), photo: buildingPhoto(building.id), summary: order.summary, dueAt: order.dueAt, askedAt: estimate.ownerAskedAt,
       vendorName: find(data.vendors, estimate.vendorId, "vendor").name, limitCents: building.approvalLimitCents, totalCents: totalCents(estimate.lines),
       lines: estimate.lines.map((l) => ({ label: l.label, cents: lineCents(l) })),
     };

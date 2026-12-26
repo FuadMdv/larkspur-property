@@ -6,6 +6,7 @@ import { averageHoursByVendor, currentEstimate, estimateTotal, find, openJobsByV
 import { activeWarranty, laborCoveredUntil, partsCoveredUntil } from "../history";
 import { checkInvoice, type CheckInput, type InvoiceCheck } from "../invoice-check";
 import { papersReader } from "../papers";
+import { itemPhoto } from "../photos";
 import { byDeadline, isLate, isOpen, needsManager, statusOf, STATUS_NAME, willBeLate, type Status } from "../progress";
 import type { Estimate, Invoice, OrderEvent, Tenant, Urgency, VisitWindow, WorkOrder } from "../types";
 import { vendorLink } from "../vendor-link";
@@ -14,7 +15,7 @@ import { orderChain, orderWarranties, type ChainRow, type WarrantyRow } from "./
 // What the manager sees. Every screen and every manager route reads through these functions.
 
 export type OrderRow = {
-  id: string; place: string; buildingId: string; summary: string; trade: Trade; urgency: Urgency;
+  id: string; place: string; buildingId: string; summary: string; photo: string; trade: Trade; urgency: Urgency;
   reportedAt: string; dueAt: string; visit: VisitWindow | null; startedAt: string | null;
   status: Status; statusName: string; isLate: boolean; willBeLate: boolean; needsYou: boolean;
   vendorName: string | null; estimateCents: number | null;
@@ -25,7 +26,7 @@ function orderRow(data: Snapshot, order: WorkOrder): OrderRow {
   const status = statusOf(order, estimate);
   return {
     id: order.id, place: placeName(find(data.buildings, order.buildingId, "building"), order.unit), buildingId: order.buildingId,
-    summary: order.summary, trade: tradeOf(order.item), urgency: order.urgency, reportedAt: order.reportedAt, dueAt: order.dueAt,
+    summary: order.summary, photo: order.photo ?? itemPhoto(order.item, order.buildingId), trade: tradeOf(order.item), urgency: order.urgency, reportedAt: order.reportedAt, dueAt: order.dueAt,
     visit: order.visit, startedAt: order.startedAt, status, statusName: STATUS_NAME[status],
     isLate: isLate(order, now()), willBeLate: willBeLate(order, now()),
     needsYou: needsManager(status) || (status === "waiting_owner" && !estimate?.ownerAskedAt),
@@ -86,7 +87,7 @@ export type HistoryEntry = {
   laborUntil: string | null; partsUntil: string | null; isThisJob: boolean;
 };
 export type InvoiceRow = {
-  id: string; number: string; vendorName: string; place: string; trade: Trade; itemName: string; summary: string; orderId: string;
+  id: string; number: string; vendorName: string; place: string; photo: string; trade: Trade; itemName: string; summary: string; orderId: string;
   receivedAt: string; status: Invoice["status"]; approvedCents: number | null; decidedAt: string | null; note: string | null;
   /** The papers themselves, so the screen can redo the sum when the manager lets a finding go. */
   papers: CheckInput; check: InvoiceCheck; claimFrom: string | null; history: HistoryEntry[];
@@ -106,7 +107,7 @@ export async function listInvoices(): Promise<InvoiceRow[]> {
     const samePlace = [...repairs.filter((r) => r.orderId === order.id), ...papers.repairs];
     return {
       id: invoice.id, number: invoice.number, vendorName: vendorName(invoice.vendorId),
-      place: placeName(find(data.buildings, order.buildingId, "building"), order.unit), trade: tradeOf(order.item), itemName: itemName(order.item), summary: order.summary,
+      place: placeName(find(data.buildings, order.buildingId, "building"), order.unit), photo: itemPhoto(order.item, order.buildingId), trade: tradeOf(order.item), itemName: itemName(order.item), summary: order.summary,
       orderId: order.id, receivedAt: invoice.receivedAt, status: invoice.status, approvedCents: invoice.approvedCents, decidedAt: invoice.decidedAt, note: invoice.note,
       papers, check, claimFrom: claim?.claimFromVendorId ? vendorName(claim.claimFromVendorId) : (claim?.claimFromMaker ?? null),
       flags: invoice.flags, warranties: orderWarranties(data, order, repairs), chain: orderChain(data, order, repairs),

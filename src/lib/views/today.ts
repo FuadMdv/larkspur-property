@@ -1,8 +1,11 @@
 import { dayOf, now } from "../clock";
+import { readAll } from "../db";
+import { apartmentsIn } from "../facts";
+import { buildingPhoto } from "../photos";
 import type { MonthTotal } from "../types";
-import type { InvoiceRow } from "./manager";
+import type { InvoiceRow, OrderRow } from "./manager";
 
-// The home screen: what this month's bills hide, and which of them to decide first.
+// The home screen: the buildings, what this month's bills hide, and which of them to decide first.
 
 /** What we do not pay of a bill: by the decision, or by the check while it still waits. */
 const heldBack = ({ status, approvedCents, check }: InvoiceRow) => check.invoicedCents - (status === "approved" ? (approvedCents ?? 0) : check.payCents);
@@ -21,4 +24,18 @@ export function billsToDecide(invoices: InvoiceRow[]): InvoiceRow[] {
   return invoices
     .filter((i) => i.status !== "approved")
     .sort((a, b) => Number(!questioned(a)) - Number(!questioned(b)) || Number(a.check.needsReason) - Number(b.check.needsReason) || questioned(b) - questioned(a));
+}
+
+export type HomeBuilding = { id: string; name: string; district: string; apartments: number; photo: string; orders: OrderRow[] };
+
+/** Every building with its open repairs: the one whose work runs out of time first leads, the quiet ones follow. */
+export async function listHomeBuildings(open: OrderRow[]): Promise<HomeBuilding[]> {
+  const { buildings } = await readAll();
+  const place = (id: string) => open.findIndex((order) => order.buildingId === id) + 1 || Infinity;
+  return buildings
+    .map((building) => ({
+      id: building.id, name: building.name, district: building.district, apartments: apartmentsIn(building),
+      photo: buildingPhoto(building.id), orders: open.filter((order) => order.buildingId === building.id),
+    }))
+    .sort((a, b) => place(a.id) - place(b.id) || a.name.localeCompare(b.name));
 }

@@ -1,35 +1,25 @@
 /* The manager's inner pages, one part each, in the order of the menu. Shared pieces are in parts.css. */
 
-/* ---------- Work orders against the clock ---------- */
+/* ---------- Work orders as a board ---------- */
 
 .empty { padding: 32px; }
 .search-note { margin-bottom: 14px; color: var(--ink-3); }
 .more-rows { margin-top: 16px; }
 
-.queue { padding: 8px 8px 12px; }
-.queue-scale, .queue-row { display: grid; grid-template-columns: 350px minmax(0, 1fr) 176px; gap: 24px; padding: 0 16px; }
-.queue-scale { height: 40px; align-items: center; font-size: 14px; color: var(--ink-3); }
-.queue-scale .queue-track { height: 40px; }
-.queue-scale .queue-track > * { position: absolute; top: 10px; white-space: nowrap; transform: translateX(-50%); }
-.queue-scale .queue-track > .queue-day { padding-left: 7px; transform: none; }
-.queue-scale b { color: var(--ink); }
-.queue-row { height: 64px; align-items: center; border-radius: 10px; line-height: 1.35; text-decoration: none; transition: background-color 150ms; }
-.queue-row:hover { background: var(--soft); }
-.queue-what > *, .queue-status > * { display: block; }
-.queue-what small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.queue-track { position: relative; display: block; height: 64px; }
-.queue-track > i { position: absolute; }
-.queue-edge { top: 0; bottom: 0; border-left: 1px solid var(--line); }
-.queue-now { top: 0; bottom: 0; border-left: 1px solid var(--ink); }
-.queue-allowed { top: 43px; height: 2px; background: var(--context); }
-.queue-late { top: 43px; height: 2px; background: var(--red); }
-.queue-visit { top: 38px; min-width: 5px; height: 12px; border-radius: 2px; background: var(--accent); }
-.queue-visit[data-late] { background: var(--red); }
-.queue-due { top: 36px; width: 2px; height: 16px; margin-left: -2px; background: var(--ink-3); }
-.queue-due-time { position: absolute; top: 11px; padding: 0 5px; background: var(--paper); font-size: 14px; white-space: nowrap; transform: translateX(-50%); }
-.queue-due-time[style*="left:0%"] { padding-left: 0; transform: none; }
-.queue-due-time[data-flip] { transform: translateX(-100%); }
-.queue-row:hover .queue-due-time { background: var(--soft); }
+/* Every card has the width of one column; the booked visits take two. */
+.board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.board-column { padding: 14px 10px 10px; border-radius: 16px; background: #eceef2; }
+.board-column h2 { padding: 0 6px 12px; font-size: 16px; white-space: nowrap; }
+.board-column h2 span { margin-left: 4px; font-weight: 400; color: var(--ink-3); }
+.board-column > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.board-column[data-wide] > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.order-card { display: block; padding: 6px 6px 12px; border-radius: 12px; background: var(--paper); line-height: 1.35; text-decoration: none; transition: box-shadow 150ms, transform 150ms; }
+.order-card:hover { box-shadow: 0 6px 18px rgb(23 25 30 / 0.1); transform: translateY(-2px); }
+.order-card .cover { width: 100%; height: 112px; margin-bottom: 9px; border-radius: 8px; }
+.order-card > :not(.cover) { display: block; margin-inline: 7px; }
+.order-card p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.order-card small { margin-top: 5px; }
+.order-card small.red { color: var(--red); }
 
 /* Finished work: how much of its time each job took. The deadline stands in the middle. */
 .finished td:first-child a { font-weight: 500; text-decoration: none; }
@@ -65,7 +55,6 @@
 .order-blocks > section { display: grid; gap: 16px; padding: 24px 32px 26px; }
 .order-blocks h2 { font-size: 18px; }
 .order-reading { display: flex; gap: 28px; align-items: center; }
-.order-reading .photo { flex: none; width: 250px; }
 .order-reading .facts { flex: 1; }
 .order-vendor > .button { justify-self: start; }
 .order-vendor .lines { margin-top: -8px; }
@@ -75,15 +64,16 @@
 /* ---------- Invoices: the list, and one bill with the proof of what is wrong ---------- */
 
 .invoices { display: grid; grid-template-columns: 362px minmax(0, 1fr); gap: 16px; align-items: start; }
-.invoice-list a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; padding: 11px 14px; border-radius: 11px; text-decoration: none; transition: background-color 150ms; }
+.invoice-list a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 14px; text-decoration: none; transition: background-color 150ms; }
 .invoice-list a:hover { background: #e9ebef; }
 .invoice-list a[aria-current] { background: var(--paper); }
-.invoice-list .trade { grid-row: span 2; }
+.invoice-list .cover { grid-row: span 2; }
 .invoice-list a > :nth-child(3), .invoice-list a > :nth-child(5) { text-align: right; }
 .invoice-list small.saved { color: var(--saved); }
 
 .paper { padding: 28px 32px 26px; }
-.paper-head { display: flex; justify-content: space-between; gap: 24px; }
+.paper-head { display: flex; gap: 22px; align-items: center; }
+.paper-head > :nth-child(2) { flex: 1; }
 .paper-head h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.03em; }
 .paper-head p { color: var(--ink-3); }
 .paper-head a { text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
@@ -119,19 +109,19 @@
 .paper-decision { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 .paper-decision .input { flex: 1 1 220px; width: auto; }
 
-/* ---------- Repeat repairs: money laid end to end towards the price of a new one ---------- */
+/* ---------- Repeat repairs: what broke, and what it has cost against a new one ---------- */
 
-.lanes { padding: 14px 20px; }
-.lane { display: grid; grid-template-columns: 200px minmax(0, 1fr) 150px; gap: 32px; align-items: center; padding: 14px 12px; border-radius: 10px; text-decoration: none; }
-.lane:hover, .lane[aria-current] { background: var(--soft); }
-.lane b { font-size: 18px; }
-.lane small { display: block; }
-.lane small.red { color: var(--red); }
-.lane-money { position: relative; display: flex; align-items: flex-end; height: 88px; padding-bottom: 22px; }
-.lane-money i { height: 22px; border-right: 2px solid var(--paper); background: var(--accent); }
-.lane-money [data-over] { position: absolute; background: var(--red); }
-.lane-money em { position: absolute; top: 0; bottom: 14px; padding-left: 8px; border-left: 1px solid var(--ink); font-size: 14px; font-style: normal; white-space: nowrap; }
-.lane-money em[data-flip] { padding: 0 8px 0 0; border: 0; border-right: 1px solid var(--ink); transform: translateX(-100%); }
+.repeats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.repeat { display: block; padding: 8px; text-decoration: none; transition: border-color 150ms; }
+.repeat:hover { border-color: #b9c0cc; }
+.repeat[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.repeat .cover { width: 100%; height: 230px; border-radius: 9px; }
+.repeat > div { padding: 16px 12px 12px; }
+.repeat h2 { font-size: 20px; letter-spacing: -0.02em; }
+.repeat-sums { display: flex; gap: 28px; margin: 14px 0 12px; color: var(--ink-3); }
+.repeat-sums strong { display: block; font-size: 30px; font-weight: 500; line-height: 1.15; letter-spacing: -0.04em; color: var(--ink); }
+.repeat .bar { gap: 2px; margin-bottom: 10px; }
+.repeat .bar[data-over] i { background: var(--red); }
 
 .chain { margin-top: 16px; padding: 22px 32px 26px; }
 .chain ol { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 28px; margin: 18px 0 0; padding: 0; list-style: none; }
@@ -148,58 +138,66 @@
 .calendar-week { padding-bottom: 8px; font-size: 14px; color: var(--ink-3); }
 .calendar-week span { padding-left: 10px; }
 .calendar ol { margin: 0; padding: 0; list-style: none; }
-.calendar li { min-height: 112px; padding: 8px 4px; border-top: 1px solid var(--line); }
+.calendar li { min-height: 88px; padding: 8px 4px; border-top: 1px solid var(--line); }
 .calendar time { padding-left: 6px; font-size: 14px; color: var(--ink-3); }
 .calendar [data-outside] time { color: var(--context); }
 .calendar [data-today] time { font-weight: 500; color: var(--ink); }
-.calendar li a { display: block; margin-top: 5px; padding: 6px 8px; border-radius: 9px; background: var(--ground); font-size: 15px; line-height: 1.3; text-decoration: none; }
+.calendar li a { display: block; margin-top: 5px; padding: 3px; border-radius: 10px; background: var(--ground); font-size: 15px; line-height: 1.3; text-decoration: none; }
 .calendar li a:hover { background: var(--line-strong); }
 .calendar li a[aria-current] { background: var(--accent); color: #fff; }
-.calendar li a[aria-current] small { color: #e3e6ff; }
 .calendar li a > * { display: block; overflow: hidden; text-overflow: ellipsis; }
+.calendar li a .cover { width: 100%; height: 48px; border-radius: 7px; }
+.calendar li a b { padding: 5px 5px 3px; }
 .warranty { display: grid; gap: 16px; padding: 24px 28px 28px; }
+.warranty > .cover { width: calc(100% + 40px); margin: -16px -20px 4px; }
 .warranty h2 { font-size: 18px; }
 .warranty > p strong { margin-right: 8px; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
 
 /* ---------- Vendors ---------- */
 
-.vendors td:nth-child(2) { width: 38%; }
-.vendors a { font-weight: 500; text-decoration: none; }
-.vendors a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.vendors small:not(.narrow-only) { display: block; }
-.vendor-average { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 16px; align-items: center; }
+.vendors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.vendor { display: flex; gap: 18px; height: 100%; padding: 8px; text-decoration: none; transition: border-color 150ms; }
+.vendor:hover { border-color: #b9c0cc; }
+.vendor .cover { width: 132px; height: auto; min-height: 214px; }
+.vendor > div { display: flex; flex-direction: column; min-width: 0; padding: 10px 8px 8px 0; }
+.vendor h2 { font-size: 18px; line-height: 1.25; }
+.vendor-speed { margin: auto 0 10px; }
+.vendor-speed strong { display: block; font-size: 32px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; white-space: nowrap; }
 
-/* ---------- Owners: each building's month as one line of its budget ---------- */
+/* ---------- Owners: their buildings, each with its budget ---------- */
 
-.owners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 64px; padding: 28px 32px 30px; }
-.owner header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
-.owner h2 { font-size: 20px; letter-spacing: -0.02em; }
-.owner li { display: grid; grid-template-columns: 136px minmax(0, 1fr) 76px; gap: 16px; align-items: center; padding: 9px 0; }
-.owner li a { text-decoration: none; }
-.owner li a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.owner-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 16px; }
-.owner-notes section { padding: 22px 32px; }
-.owner-notes h2 { margin-bottom: 8px; font-size: 18px; }
-.owner-notes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; }
-.owner-notes li small { grid-column: 1 / -1; }
-.owner-notes li a { text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.owners { display: grid; gap: 14px; }
+.owner { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; padding: 14px 14px 14px 24px; }
+.owner header { display: flex; flex-direction: column; padding-top: 6px; }
+.owner h2 { font-size: 18px; }
+.owner-sum { color: var(--ink-3); }
+.owner-sum strong { margin-right: 7px; font-size: 28px; font-weight: 500; letter-spacing: -0.04em; color: var(--ink); }
+.owner header a { margin-top: auto; padding-bottom: 6px; color: var(--accent-deep); text-decoration: none; }
+.owner header a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.owner header svg { margin-left: 6px; vertical-align: -4px; }
+.owner ul { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 14px; }
+.owner-building { display: grid; gap: 5px; text-decoration: none; }
+.owner-building .cover { width: 100%; height: 88px; transition: opacity 150ms; }
+.owner-building:hover .cover { opacity: 0.85; }
+.owner-building .bar { height: 6px; }
+.owner-building small.red { color: var(--red); }
 
 @media (max-width: 1240px) {
+  .vendors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .board-column[data-wide] { grid-column: 1 / -1; }
   .order-blocks, .invoices, .warranties { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
   .page-head > .actions > .input { flex: 1 1 140px; }
-  .queue-scale, .queue-row .queue-track { display: none; }
-  .queue-row { grid-template-columns: minmax(0, 1fr); gap: 7px; height: auto; padding: 12px 10px; }
-  .queue-what small { white-space: normal; }
-  .queue-status { display: flex; justify-content: space-between; gap: 12px; }
-  .finished .time-used { width: 80px; }
+  .finished .time-used { width: 64px; }
+  .finished .cover { display: none; }
   .finished th.time-used span { display: none; }
   .finished th, .finished td { padding-inline: 8px 14px; }
   .finished tr > :first-child { padding-left: 14px; }
   .finished td a { white-space: nowrap; }
 
-  .order-clock, .order-blocks > section, .paper, .chain, .warranty, .owners, .owner-notes section { padding: 20px 18px; }
+  .order-clock, .order-blocks > section, .paper, .chain, .warranty { padding: 20px 18px; }
   .order-clock li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
   .order-clock li p { grid-column: 1 / -1; }
   /* Two long dates do not fit side by side. */
@@ -207,20 +205,16 @@
   .track-line + .track-names { height: auto; }
   .track-line + .track-names span { display: block; position: static; transform: none; }
   .order-reading { flex-direction: column; align-items: stretch; }
-  .order-reading .photo { width: 100%; }
 
   .invoice-list { display: flex; gap: 6px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; }
   .invoice-list li { flex: none; width: 290px; }
-  .invoice-list a > :not(.trade) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .invoice-list a > :not(.cover) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .paper-head { flex-direction: column; gap: 16px; }
   .paper-pay { text-align: left; }
   .finding header { flex-wrap: wrap; gap: 4px 12px; }
   .paper-lines .num { width: 84px; }
   .paper-decision > * { flex: 1 1 100%; }
 
-  .lanes { padding: 16px 6px; }
-  .lane { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; }
-  .lane-money { grid-row: 2; grid-column: 1 / -1; }
   .chain .card-head { flex-direction: column; align-items: flex-start; gap: 2px; }
   .chain ol { grid-auto-flow: row; gap: 16px; }
 
@@ -228,16 +222,15 @@
   .calendar-week, .calendar [data-empty] { display: none; }
   .calendar ol { grid-template-columns: minmax(0, 1fr); }
   .calendar li { min-height: 0; padding: 10px 0; border: 0; }
+  .order-reading .cover { width: 100%; }
 
-  .vendors th, .vendors td { padding-inline: 14px; }
-  .vendors thead { display: none; }
-  .vendors tr { display: block; border-top: 1px solid var(--line); }
-  .vendors td:not(.wide-only) { display: block; width: auto; border: 0; }
-  .vendors td + td { padding-top: 0; }
-
-  .owners { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .owner header { flex-wrap: wrap; gap: 0 12px; }
-  .owner header p { white-space: nowrap; }
-  .owner li { grid-template-columns: 116px minmax(0, 1fr) 70px; gap: 12px; }
-  .owner-notes { grid-template-columns: minmax(0, 1fr); }
+  .board, .board-column[data-wide] > div { grid-template-columns: minmax(0, 1fr); }
+  .board-column[data-empty] { display: none; }
+  .order-card .cover { height: 150px; }
+  .repeats, .vendors { grid-template-columns: minmax(0, 1fr); }
+  .owner { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .owner ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+  .paper-head > .cover { width: 100%; height: 150px; }
+  .calendar li a { display: flex; align-items: center; gap: 8px; }
+  .calendar li a .cover { width: 72px; }
 }

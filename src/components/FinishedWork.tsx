@@ -2,7 +2,7 @@ import Link from "next/link";
 import { dayOf, formatDate, formatSpan, hoursBetween } from "@/lib/clock";
 import { dollars } from "@/lib/money";
 import type { OrderRow } from "@/lib/views/manager";
-import { TradeIcon } from "./TradeIcon";
+import { Photo } from "./Photo";
 
 /** The scale runs to twice the time a job was given. The deadline is always in the middle, whatever the urgency. */
 const SCALE = 2;
@@ -23,7 +23,7 @@ function FinishedRow({ order }: { order: OrderRow }) {
   const share = startedAt ? hoursBetween(reportedAt, startedAt) / hoursBetween(reportedAt, dueAt) / SCALE : 0;
   return (
     <tr>
-      <td><div className="with-trade"><TradeIcon trade={order.trade} /><div><Link href={`/orders/${order.id}`}>{order.place}</Link><small>{order.summary}, {formatDate(dayOf(startedAt ?? reportedAt))}</small></div></div></td>
+      <td><div className="with-trade"><Photo src={order.photo} width={52} height={52} /><div><Link href={`/orders/${order.id}`}>{order.place}</Link><small>{order.summary}, {formatDate(dayOf(startedAt ?? reportedAt))}</small></div></div></td>
       <td className="wide-only">{order.vendorName ?? "Nobody"}</td>
       <td className="time-used">
         <div aria-hidden="true">

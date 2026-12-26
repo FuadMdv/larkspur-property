@@ -1,20 +1,70 @@
-/* The home screen: figures and the year on top, the bill to check and the next repairs below. */
+/* The home screen: one building large, all of them below, and the bill to check beside them. */
 
-.today { display: grid; grid-template: auto minmax(0, 330px) minmax(0, 1fr) / 268px minmax(0, 1fr) 520px; gap: 16px; min-height: 100%; }
+.today { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 348px; gap: 16px; min-height: 100%; }
 .today-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .today-head h1 { font-size: 32px; font-weight: 500; line-height: 1.15; letter-spacing: -0.035em; }
 .today-head p { margin-top: 2px; color: var(--ink-3); }
 
-.figures { display: grid; gap: 12px; }
-.figure { display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 0 20px; }
-.figure h2 { font-size: 16px; }
-.figure p { font-size: 15px; white-space: nowrap; color: var(--ink-3); }
-.figure strong { margin-right: 9px; font-size: 34px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; color: var(--ink); }
-.figure strong.red { color: var(--red); }
+/* ---------- The building with its open repairs ---------- */
 
-/* ---------- The year in bills ---------- */
+.building { position: relative; display: flex; align-items: flex-end; min-height: 440px; border-radius: 18px; background: var(--context) center / cover; overflow: hidden; }
+.building-photo { position: absolute; inset: 0; width: 100%; height: 100%; animation: appear 350ms ease-out; }
+.building-work { position: relative; width: min(560px, 100% - 32px); margin: 16px; padding: 18px 20px 12px; border-radius: 14px; background: var(--paper); }
+.building-work header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.building-work h2 { font-size: 24px; letter-spacing: -0.03em; }
+.building-work header p { color: var(--ink-3); }
+.building-repair { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-inline: -8px; padding: 8px; border-radius: 12px; text-decoration: none; transition: background-color 150ms; }
+.building-repair:hover { background: var(--soft); }
+.building-repair small { display: block; }
+.building-repair strong { font-weight: 500; white-space: nowrap; }
+.building-quiet { display: flex; align-items: center; gap: 10px; padding: 8px 0 10px; color: var(--saved); }
 
-.costs { grid-column: 2 / -1; display: flex; flex-direction: column; padding: 18px 24px 14px; }
+.tiles { grid-column: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px 10px; }
+.tile { display: block; width: 100%; padding: 0; border: 0; background: none; line-height: 1.3; text-align: left; }
+.tile .cover { width: 100%; height: 72px; margin-bottom: 6px; border-radius: 11px; transition: opacity 150ms; }
+.tile:hover .cover { opacity: 0.85; }
+.tile[aria-pressed="true"] .cover { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tile b, .tile small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile b { font-size: 14px; }
+.tile small.red { color: var(--red); }
+
+@keyframes appear { from { opacity: 0; } }
+
+/* ---------- The bill to check ---------- */
+
+.bills { grid-column: 2; grid-row: 2 / 4; display: flex; flex-direction: column; padding: 14px 20px 20px; }
+.bills nav { display: flex; align-items: center; gap: 2px; margin-right: -9px; white-space: nowrap; color: var(--ink-3); }
+.bills nav button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: none; color: var(--ink); }
+.bills nav button:hover { background: var(--soft); }
+.bill { display: flex; flex: 1; flex-direction: column; }
+.bill .cover { width: 100%; height: 150px; margin-top: 8px; }
+.bill-head { display: flex; align-items: baseline; gap: 13px; padding: 14px 0 12px; }
+.bill-head > div { flex: 1; min-width: 0; }
+.bill-head h3 { font-size: 18px; }
+.bill-head small { display: block; }
+.bill-head a { color: var(--ink-2); text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+
+.bill-lines { display: flex; flex: 1; flex-direction: column; }
+.bill-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; align-content: center; flex: 1; max-height: 92px; padding: 12px 0; border-top: 1px solid var(--line); }
+.bill-amount { grid-column: 3; min-width: 58px; font-weight: 500; text-align: right; }
+.bill-lines del { grid-column: 2; text-align: right; color: var(--ink-3); }
+.bill-reason { grid-row: 2; grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--accent-deep); }
+.bill-reason[data-accepted] { color: var(--ink-2); }
+.bill-reason button { padding: 0; border: 0; background: none; font-size: 14px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
+.bill-reason button:hover { color: var(--ink); }
+
+/* A mouse finds the way to accept a line on the line itself; a finger always sees it. */
+@media (hover: hover) and (min-width: 861px) {
+  .bill-lines li:not(:hover, :focus-within) .bill-reason:not([data-accepted]) button { opacity: 0; }
+}
+
+.bill-foot { display: grid; gap: 14px; padding-top: 16px; border-top: 1px solid var(--line-strong); }
+.bill-foot p { display: flex; align-items: baseline; justify-content: space-between; }
+.bill-foot strong { font-size: 30px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; }
+
+/* ---------- The year in bills, on the page of the invoices ---------- */
+
+.costs { display: flex; flex-direction: column; height: min(640px, calc(100dvh - 130px)); padding: 22px 28px 18px; }
 .costs ul { display: flex; gap: 20px; }
 .costs li { display: flex; align-items: center; gap: 8px; }
 .costs li i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
@@ -39,61 +89,23 @@
 .plot-tip span { display: flex; justify-content: space-between; }
 .plot-tip b { color: #fff; }
 
-/* ---------- The bill to check ---------- */
-
-.bills { grid-column: 1 / 3; display: flex; flex-direction: column; padding: 14px 24px 20px; }
-.bills nav { display: flex; align-items: center; gap: 2px; margin-right: -9px; white-space: nowrap; color: var(--ink-3); }
-.bills nav button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: none; color: var(--ink); }
-.bills nav button:hover { background: var(--soft); }
-.bill { display: flex; flex: 1; flex-direction: column; }
-.bill-head { display: flex; align-items: center; gap: 13px; padding: 10px 0 12px; }
-.bill-head > div { flex: 1; min-width: 0; }
-.bill-head h3 { font-size: 18px; }
-.bill-head small { display: block; }
-.bill-head a { color: var(--ink-2); text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
-
-.bill-lines { display: flex; flex: 1; flex-direction: column; }
-.bill-lines li { display: grid; grid-template-columns: minmax(0, 1fr) 270px 68px 68px; gap: 8px; align-items: center; flex: 1; min-height: 44px; max-height: 56px; border-top: 1px solid var(--line); }
-.bill-amount { grid-column: 4; font-weight: 500; text-align: right; }
-.bill-lines del { grid-column: 3; text-align: right; color: var(--ink-3); }
-.bill-reason { display: flex; align-items: baseline; gap: 10px; color: var(--accent-deep); }
-.bill-reason[data-accepted] { color: var(--ink-2); }
-.bill-reason button { padding: 0; border: 0; background: none; font-size: 14px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
-.bill-reason button:hover { color: var(--ink); }
-
-/* A mouse finds the way to accept a line on the line itself; a finger always sees it. */
-@media (hover: hover) and (min-width: 861px) {
-  .bill-lines li:not(:hover, :focus-within) .bill-reason:not([data-accepted]) button { opacity: 0; }
-}
-
-.bill-foot { display: flex; align-items: center; gap: 12px; min-height: 74px; padding-top: 14px; border-top: 1px solid var(--line-strong); }
-.bill-foot p { flex: 1; white-space: nowrap; }
-.bill-foot strong { display: block; font-size: 30px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; }
-.bill-foot .input { flex: 0 1 210px; }
-
-/* ---------- Repairs that still have to start ---------- */
-
-.repairs { display: flex; flex-direction: column; padding: 18px 24px 8px; }
-.repairs ul { display: flex; flex: 1; flex-direction: column; margin-top: 8px; }
-.repairs li { flex: 1; border-top: 1px solid var(--line); }
-.repairs li:first-child { border-top: 0; }
-.repairs li a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 13px; align-items: center; height: 100%; min-height: 58px; text-decoration: none; }
-.repairs li a:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.repairs li a > :last-child { text-align: right; }
-.repairs small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 @media (max-width: 1240px) {
   .today { grid-template: none / minmax(0, 1fr); }
-  .today > * { grid-column: auto; }
-  .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .figure { padding-block: 16px; }
-  .costs { height: 340px; }
+  .today > * { grid-area: auto; }
 }
 @media (max-width: 860px) {
   .today-head { flex-direction: column; align-items: stretch; gap: 16px; }
   .today-head h1 { font-size: 28px; }
-  .figures { grid-template-columns: minmax(0, 1fr); }
-  .costs, .bills, .repairs { padding-inline: 18px; }
+  /* The work stands under the photo, and the buildings move sideways under a finger. */
+  .building { display: block; min-height: 0; border: 1px solid var(--line-strong); background: var(--paper); }
+  .building-photo { position: static; height: 210px; }
+  .building-work { width: auto; margin: 0; padding: 16px 16px 10px; border-radius: 0; }
+  .building-work header { display: block; }
+  .building-repair { grid-template-columns: auto minmax(0, 1fr); }
+  .building-repair strong { grid-column: 2; margin-top: -10px; }
+  .tiles { display: flex; margin-inline: -16px; padding: 5px 16px; overflow-x: auto; }
+  .tiles li { flex: none; width: 132px; }
+  .costs, .bills { padding-inline: 18px; }
   .costs .card-head { flex-wrap: wrap; gap: 8px; }
   .costs .card-head li { white-space: nowrap; }
   .plot { margin-left: 38px; }
@@ -102,14 +114,4 @@
   .costs { height: auto; }
   .plot { flex: none; height: 170px; margin-bottom: 128px; }
   .plot .plot-tip { top: calc(100% + 38px); left: -38px !important; width: calc(100% + 38px); margin: 0; }
-  /* No room for a reason between the name and the amounts, so it goes under them. */
-  .bill-lines li { grid-template-columns: minmax(0, 1fr) auto auto; flex: none; max-height: none; min-height: 48px; padding: 11px 0; }
-  .bill-lines del, .bill-amount { grid-row: 1; }
-  .bill-lines del { grid-column: 2; }
-  .bill-amount { grid-column: 3; min-width: 52px; }
-  .bill-reason { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
-  .repairs li a { padding: 11px 0; }
-  .repairs small { white-space: normal; }
-  .bill-foot { flex-wrap: wrap; }
-  .bill-foot > *, .bill-foot .input { flex: 1 1 100%; }
 }

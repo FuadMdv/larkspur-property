@@ -3,24 +3,25 @@
 A maintenance desk for a property manager with 600 apartments in 14 buildings. A tenant's message becomes a work order
 with a deadline, a vendor and a price check before work starts. When the invoice arrives, it is laid against the agreed
 estimate and the past repairs of the same thing. Larkspur and everyone in it are made up.
+Photos are linked from Unsplash.
 
 Next.js 16, React 19, TypeScript, Zod, Vitest. Data lives in memory, or in one Postgres
 row for the public demo. The manager's own tables with row level security are ready and tested.
 
-![Repair bills, a bill to check and what starts next](docs/home.png)
+![A building with its open repair, all the buildings, and a bill to check](docs/home.png)
 
 ## Screens
 
 | Screen | What it does |
 | --- | --- |
-| `/` Today | Open and late repairs, the money held back this month, and the year of vendor bills with the part that was not paid. Below, the bill to check: a wrong amount is struck out, the right one stands beside it with the reason, and accepting a line redoes the sum. Next to it, the repairs that have to start first |
-| `/orders` | Open work against the clock: time given, booked visit, what is late. Filters offer only what is in the list. Finished work shows how much of its time each job used |
+| `/` Today | One building large with the repairs open in it, all 14 below: a click changes the building, a late one is marked in red. Beside it the bill to check: a wrong amount is struck out, the right one stands next to it with the reason, and accepting a line redoes the sum |
+| `/orders` | Open work as a board, from needing a vendor to work started, each card with the photo of what broke. Filters offer only what is in the list. Finished work shows how much of its time each job used |
 | `/orders/W-1194` | One order: the time left as one line, the tenant's words next to the facts read from them, the vendor and the estimate |
-| `/invoices` | One bill with the dates or prices that prove each finding. The manager lets a finding go, holds the bill or approves it, with a written reason |
-| `/repeats` | Repairs of the same thing laid end to end against the price of a new one |
+| `/invoices` | One bill with the dates or prices that prove each finding. The manager lets a finding go, holds the bill or approves it, with a written reason. A second tab holds the year of bills with the part that was not paid |
+| `/repeats` | Things that keep breaking: the money spent on repairs against the price of a new one |
 | `/warranties` | The next 30 days as a calendar of last days: what to have checked while someone else still pays |
-| `/vendors` | How long each vendor takes to start on average, late jobs, insurance dates and open work |
-| `/owners` | December spend of each building as one line of its budget, and the estimates that wait for a yes |
+| `/vendors` | A card for each vendor: how long until they start, late jobs, money held and insurance dates |
+| `/owners` | The buildings of each owner with December spend against the budget, and the estimates that wait for a yes |
 | `/tenant` | The tenant's phone page: what happens next, and a form that reads a message and asks to check the facts |
 | `/owner` | The owner approves or declines an estimate above the limit |
 | `/job/<signed link>` | The vendor books a visit, sends an estimate, starts, finishes and invoices. No account |

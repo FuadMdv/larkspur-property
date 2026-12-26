@@ -48,5 +48,5 @@ svg.lucide { width: 18px; height: 18px; flex: none; stroke-width: 1.75; }
 .button-main:hover:not(:disabled) { background: var(--accent-deep); }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { animation: none !important; transition: none !important; }
 }

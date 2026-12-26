@@ -1,31 +1,30 @@
 import { NewRequest } from "@/components/NewRequest";
 import { BillsToCheck } from "@/components/today/BillsToCheck";
-import { CostChart } from "@/components/today/CostChart";
-import { Figures } from "@/components/today/Figures";
-import { RepairList } from "@/components/today/RepairList";
+import { Buildings } from "@/components/today/Buildings";
 import { SAVED_MESSAGE } from "@/lib/ai/saved";
 import { dayOf, formatLongDay, now } from "@/lib/clock";
-import { requirePage } from "@/lib/session";
-import { listInvoices, listMonthTotals, listOrders, listPlaces } from "@/lib/views/manager";
-import { billsToDecide, currentMonth } from "@/lib/views/today";
 import { acceptsPhotos } from "@/lib/db";
+import { requirePage } from "@/lib/session";
+import { listInvoices, listOrders, listPlaces } from "@/lib/views/manager";
+import { billsToDecide, listHomeBuildings } from "@/lib/views/today";
 
-/** Answers: what is open, what is late, and which bill should not be paid as it came? */
+/** Answers: which building needs me now, and which bill should not be paid as it came? */
 export default async function TodayPage() {
   await requirePage("manager", "/");
-  const [open, invoices, closedMonths, { tenants }] = await Promise.all([listOrders(), listInvoices(), listMonthTotals(), listPlaces()]);
-  const month = currentMonth(invoices);
+  const [open, invoices, { tenants }] = await Promise.all([listOrders(), listInvoices(), listPlaces()]);
+  const late = open.filter((order) => order.isLate && !order.startedAt).length;
 
   return (
     <div className="today">
       <header className="today-head">
-        <div><h1>Good morning, Maya</h1><p>{formatLongDay(dayOf(now()))}</p></div>
+        <div>
+          <h1>Good morning, Maya</h1>
+          <p>{formatLongDay(dayOf(now()))}. {open.length} open repairs, {late ? <b className="red">{late} late to start</b> : "none late"}.</p>
+        </div>
         <NewRequest tenants={tenants} sampleMessage={SAVED_MESSAGE} acceptsPhotos={acceptsPhotos()} />
       </header>
-      <Figures open={open} month={month} />
-      <CostChart months={[...closedMonths, month]} />
+      <Buildings buildings={await listHomeBuildings(open)} />
       <BillsToCheck bills={billsToDecide(invoices)} />
-      <RepairList orders={open} />
     </div>
   );
 }

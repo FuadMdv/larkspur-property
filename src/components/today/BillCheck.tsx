@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { TradeIcon } from "@/components/TradeIcon";
+import { Photo } from "@/components/Photo";
 import { checkInvoice, type InvoiceCheck } from "@/lib/invoice-check";
 import { lineNotes, type LineNote } from "@/lib/line-notes";
 import { dollars, lineCents } from "@/lib/money";
@@ -33,8 +33,8 @@ export function BillCheck({ invoice, onDecided }: { invoice: InvoiceRow; onDecid
 
   return (
     <form className="bill" onSubmit={decide}>
+      <Photo src={invoice.photo} alt={invoice.itemName} width={310} height={150} />
       <header className="bill-head">
-        <TradeIcon trade={invoice.trade} />
         <div><h3>{vendorName}</h3><small>{summary}, {place}</small></div>
         <Link href={`/invoices?id=${invoice.id}`}>{number}</Link>
       </header>

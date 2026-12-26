@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageSquareText, ReceiptText, Wrench } from "lucide-react";
 import { DeadlineTrack } from "@/components/DeadlineTrack";
 import { EstimateLines, OtherSteps, VendorLinkButtons, VendorPicker } from "@/components/OrderActions";
+import { Photo } from "@/components/Photo";
 import { Facts, PageHead } from "@/components/ui";
 import { problemName } from "@/lib/catalog";
 import { formatWhen } from "@/lib/clock";
@@ -47,14 +47,14 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 }
 
 /** The tenant's own words next to the facts taken from them. The deadline comes from a rule, never from the reading. */
-function MessageRead({ detail: { order, tenant, itemName } }: { detail: OrderDetail }) {
+function MessageRead({ detail: { order, row, tenant, itemName } }: { detail: OrderDetail }) {
   const isFromTenant = order.source === "Tenant page";
   return (
     <section className="card order-message">
       <h2><MessageSquareText />{order.source === "Phone" ? `Notes from the call with ${tenant.name}` : `${tenant.name} wrote`}</h2>
       <blockquote>{order.message}</blockquote>
       <div className="order-reading">
-        {order.photo && <Image className="photo" src={order.photo} alt={order.summary} width={900} height={560} unoptimized />}
+        <Photo src={row.photo} alt={order.summary} width={250} height={210} />
         <Facts facts={[
           ["Broken", itemName],
           ["Problem", problemName(order.problem)],

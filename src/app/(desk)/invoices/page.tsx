@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { InvoiceCheck } from "@/components/InvoiceCheck";
-import { TradeIcon } from "@/components/TradeIcon";
+import { Photo } from "@/components/Photo";
+import { CostChart } from "@/components/CostChart";
 import { PageHead } from "@/components/ui";
 import { dollars } from "@/lib/money";
 import { requirePage } from "@/lib/session";
-import { listInvoices, waitingInvoices, type InvoiceRow } from "@/lib/views/manager";
+import type { MonthTotal } from "@/lib/types";
+import { listInvoices, listMonthTotals, waitingInvoices, type InvoiceRow } from "@/lib/views/manager";
+import { currentMonth } from "@/lib/views/today";
 
 /** Answers: what exactly is wrong with this invoice, and what proves it? */
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ id?: string; show?: string }> }) {
@@ -17,20 +20,18 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const list = isApproved ? all.filter((i) => i.status === "approved") : waiting;
   const open = asked ?? list[0];
 
+  if (show === "year") return <Year months={[...(await listMonthTotals()), currentMonth(all)]} />;
   return (
     <>
       <PageHead title="Invoices">
-        <nav className="segmented" aria-label="Which invoices">
-          <Link href="/invoices" aria-current={!isApproved || undefined}>To decide</Link>
-          <Link href="/invoices?show=approved" aria-current={isApproved || undefined}>Approved</Link>
-        </nav>
+        <InvoiceTabs current={isApproved ? "approved" : "waiting"} />
       </PageHead>
       <div className="invoices">
         <ul className="invoice-list">
           {list.map((invoice) => (
             <li key={invoice.id}>
               <Link href={`/invoices?id=${invoice.id}`} aria-current={invoice.id === open?.id || undefined} scroll={false}>
-                <TradeIcon trade={invoice.trade} />
+                <Photo src={invoice.photo} width={52} height={52} />
                 <b>{invoice.vendorName}</b><span>{dollars(invoice.check.invoicedCents)}</span>
                 <small>{invoice.place}</small><InvoiceMark invoice={invoice} />
               </Link>
@@ -41,6 +42,25 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         {/* A decided invoice is mounted again, so its choices do not carry over. */}
         {open && <InvoiceCheck key={open.id + open.status} invoice={open} />}
       </div>
+    </>
+  );
+}
+
+const TABS = { waiting: ["To decide", "/invoices"], approved: ["Approved", "/invoices?show=approved"], year: ["This year", "/invoices?show=year"] } as const;
+
+function InvoiceTabs({ current }: { current: keyof typeof TABS }) {
+  return (
+    <nav className="segmented" aria-label="Which invoices">
+      {Object.entries(TABS).map(([id, [name, href]]) => <Link key={id} href={href} aria-current={id === current || undefined}>{name}</Link>)}
+    </nav>
+  );
+}
+
+function Year({ months }: { months: MonthTotal[] }) {
+  return (
+    <>
+      <PageHead title="Invoices"><InvoiceTabs current="year" /></PageHead>
+      <CostChart months={months} />
     </>
   );
 }
