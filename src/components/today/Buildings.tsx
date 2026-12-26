@@ -1,46 +1,43 @@
-"use client";
-
-import { CircleCheck } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { cropPhoto, Photo } from "@/components/Photo";
+import { Photo } from "@/components/Photo";
 import { startBy } from "@/lib/timing";
 import type { OrderRow } from "@/lib/views/manager";
 import type { HomeBuilding } from "@/lib/views/today";
 
-const TILE = [160, 90] as const;
+/** The large photo takes four places of nine, so five more buildings fit around it. */
+const AROUND = 5;
 
-/** One building large with its open repairs, all of them small below. */
+/** The buildings with something broken. The one that runs out of time first is large. */
 export function Buildings({ buildings }: { buildings: HomeBuilding[] }) {
-  const [chosenId, setChosenId] = useState(buildings[0].id);
-  const chosen = buildings.find((b) => b.id === chosenId)!;
+  const [first, ...rest] = buildings;
+  const broken = rest.filter(({ orders }) => orders.length > 0);
   return (
-    <>
-      {/* The small photo is already here, it stands in until the large one comes. */}
-      <section className="building" aria-live="polite" style={{ backgroundImage: `url("${cropPhoto(chosen.photo, ...TILE)}")` }}>
-        {/* The key mounts a new photo for each building, so it fades in. */}
-        <Photo key={chosen.id} className="building-photo" src={chosen.photo} alt={chosen.name} width={760} height={500} isFirst />
+    <div className="buildings">
+      <section className="building">
+        <Photo className="building-photo" src={first.photo} alt={first.name} width={620} height={560} isFirst />
         <div className="building-work">
-          <header><h2>{chosen.name}</h2><p>{chosen.district}, {chosen.apartments} apartments</p></header>
-          {chosen.orders.map((order) => <Repair key={order.id} order={order} />)}
-          {chosen.orders.length === 0 && <p className="building-quiet"><CircleCheck />Nothing is broken here</p>}
+          <header><h2>{first.name}</h2><p>{first.district}, {first.apartments} apartments</p></header>
+          {first.orders.map((order) => <Repair key={order.id} order={order} />)}
+          {first.orders.length === 0 && <p className="building-quiet"><CircleCheck />Nothing is broken in any building</p>}
         </div>
       </section>
-      <ul className="tiles">
-        {buildings.map((building) => {
-          const { id, name, photo, orders } = building;
-          return (
-            <li key={id}>
-              <button className="tile" aria-pressed={id === chosenId} onClick={() => setChosenId(id)}>
-                <Photo src={photo} width={TILE[0]} height={TILE[1]} />
-                <b>{name}</b>
-                <small className={orders.some(isOverdue) ? "red" : undefined}>{repairsIn(orders)}</small>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </>
+      {broken.slice(0, AROUND).map((building) => <Tile key={building.id} building={building} />)}
+      {broken.length > AROUND && <Link className="buildings-more" href="/orders">{broken.length - AROUND} more buildings have repairs <ArrowRight /></Link>}
+    </div>
+  );
+}
+
+/** A smaller building opens the repair that has to start first. */
+function Tile({ building: { name, photo, orders } }: { building: HomeBuilding }) {
+  const [order] = orders;
+  return (
+    <Link className="tile" href={`/orders/${order.id}`}>
+      <Photo src={photo} width={300} height={190} />
+      <b>{name}</b>
+      <span>{order.summary}</span>
+      <small className={isOverdue(order) ? "red" : undefined}>{startBy(order)}{orders.length > 1 && `, ${orders.length} repairs`}</small>
+    </Link>
   );
 }
 
@@ -55,9 +52,3 @@ function Repair({ order }: { order: OrderRow }) {
 }
 
 const isOverdue = (order: OrderRow) => order.isLate && !order.startedAt;
-
-function repairsIn(orders: OrderRow[]) {
-  const late = orders.find(isOverdue);
-  if (late) return startBy(late);
-  return orders.length ? `${orders.length} open` : "All working";
-}

@@ -8,7 +8,7 @@ Photos are linked from Unsplash.
 Next.js 16, React 19, TypeScript, Zod, Vitest. Data lives in memory, or in one Postgres
 row for the public demo. The manager's own tables with row level security are ready and tested.
 
-![A building with its open repair, all the buildings, and a bill to check](docs/home.png)
+![The building that needs work first, the next five, and a bill to check](docs/home.png)
 
 ## Screens
 

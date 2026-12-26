@@ -35,7 +35,7 @@ export const openJobs: OpenJob[] = [
     message: "No hot water since lunch and there is rust on the floor around the heater. Not wet, just rust. OK to come in.",
     reported: "2026-12-14 16:10", vendor: "brightpeak", assigned: "2026-12-14 16:30", visit: ["2026-12-15 13:00", "2026-12-15 16:00"],
     estimate: [labor(5), part("Water heater, 50 gallons", 1240), part("Valves and pan", 65), fee("Old heater removal", 60)], estimateSent: "2026-12-15 08:50", ownerAsked: "2026-12-15 09:05" },
-  { id: "W-1192", place: ["garfield", "2C", "Priya Raman"], item: "kitchen_faucet", problem: "drip", summary: "Kitchen faucet drips again", location: "Kitchen", source: "Tenant page", mayEnter: true,
+  { id: "W-1192", place: ["garfield", "2C", "Priya Raman"], item: "kitchen_faucet", problem: "drip", summary: "Kitchen faucet drips again", location: "Kitchen", photo: photo("1687967439058-15ae0c7c96ff"), source: "Tenant page", mayEnter: true,
     message: "The kitchen faucet you fixed in November is dripping again, same place. You can come in, we have no pets.",
     reported: "2026-12-14 18:40" },
   { id: "W-1193", place: ["alder", "4D", "Rowan Ellery"], item: "kitchen_sink", problem: "active_leak", summary: "Water is leaking under the kitchen sink", location: "Kitchen", photo: photo("1676210134188-4c05dd172f89"), source: "Phone", mayEnter: true,
