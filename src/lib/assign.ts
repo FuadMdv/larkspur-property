@@ -3,7 +3,11 @@ import { clockTime, dayOf, formatDate, formatSpan, now, weekday } from "./clock"
 import { activeWarranty, laborCoveredUntil, type PastRepair } from "./history";
 import type { Vendor, WorkOrder } from "./types";
 
-export type VendorChoice = { vendorId: string; name: string; canTake: boolean; reason: string };
+export type VendorChoice = {
+  vendorId: string; name: string; canTake: boolean; reason: string; openJobs: number;
+  /** From the report to the start of work, on average. Null for a new vendor. */
+  startsInHours: number | null;
+};
 
 /** Vendors without an after-hours line answer Monday to Friday, 8 AM to 6 PM. */
 export function isAfterHours(instant: string) {
@@ -53,5 +57,5 @@ export function rankVendors({ order, vendors, openJobs, averageHours, repairs, a
       Number(b.vendor.id === warranty?.vendorId) - Number(a.vendor.id === warranty?.vendorId) ||
       (averageHours[a.vendor.id] ?? NEW_VENDOR) - (averageHours[b.vendor.id] ?? NEW_VENDOR) ||
       (openJobs[a.vendor.id] ?? 0) - (openJobs[b.vendor.id] ?? 0))
-    .map(({ vendor, blocked }) => ({ vendorId: vendor.id, name: vendor.name, canTake: !blocked, reason: blocked ?? whyGood(vendor) }));
+    .map(({ vendor, blocked }) => ({ vendorId: vendor.id, name: vendor.name, canTake: !blocked, reason: blocked ?? whyGood(vendor), openJobs: openJobs[vendor.id] ?? 0, startsInHours: averageHours[vendor.id] ?? null }));
 }

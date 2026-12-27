@@ -34,9 +34,9 @@
 
 .order-clock { padding: 26px 32px 22px; }
 .order-clock ol { margin: 14px 0 0; padding: 0; list-style: none; }
-.order-clock li { display: grid; grid-template-columns: 170px 110px minmax(0, 1fr); gap: 12px; padding: 7px 0; }
+.order-clock ol li { display: grid; grid-template-columns: 170px 110px minmax(0, 1fr); gap: 12px; padding: 7px 0; }
 .order-clock time::first-letter { text-transform: uppercase; }
-.order-clock time, .order-clock li span { color: var(--ink-3); }
+.order-clock time, .order-clock ol span { color: var(--ink-3); }
 .track { margin: 0 0 20px; }
 .track figcaption { font-size: 18px; }
 .track figcaption strong { margin-right: 8px; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; }
@@ -49,6 +49,28 @@
 .track-line i { position: absolute; height: 100%; background: var(--accent); }
 .track-line [data-state="late"] { background: var(--red); }
 .track-line [data-state="visit"] { background: #a3a9b5; }
+
+/* One lane for each vendor, all on the clock of this repair. The line across them is the deadline. */
+.lanes { margin: 4px 0 18px; }
+.lanes ul { margin: 0; padding: 0; list-style: none; }
+.lanes li { display: grid; grid-template-columns: 200px minmax(0, 1fr) 118px; align-items: center; gap: 24px; min-height: 76px; border-top: 1px solid var(--line); }
+.lanes li small { display: block; }
+.lanes [data-out] b { font-weight: 400; color: var(--ink-3); }
+.lane { position: relative; align-self: stretch; display: flex; align-items: center; }
+.lane::before { content: ""; position: absolute; inset-block: 0; left: var(--due); border-left: 2px solid var(--ink); }
+.lane small { position: absolute; top: 6px; right: calc(100% - var(--due) + 10px); }
+.lanes li:first-child { min-height: 92px; }
+.lane i { display: flex; align-items: center; justify-content: flex-end; height: 36px; margin-top: 18px; padding: 0 14px; border-radius: 9px; background: var(--line); font-style: normal; white-space: nowrap; }
+.lanes li:not(:first-child) .lane i { margin-top: 0; }
+.lanes li:first-child:not([data-out]) i { background: var(--accent); color: #fff; }
+.lane [data-short] { justify-content: flex-start; padding: 0; }
+.lane [data-short] span { margin-left: calc(100% + 12px); color: var(--ink); }
+.lanes [data-late] i { background: #fbe3e1; color: var(--red); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lane i { animation: run-lane 520ms backwards cubic-bezier(0.2, 0.8, 0.2, 1); animation-delay: calc(var(--turn) * 90ms); }
+  @keyframes run-lane { from { opacity: 0; translate: -24px 0; } }
+}
 
 .order-blocks { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; margin-top: 16px; }
 .order-blocks > section { display: grid; gap: 16px; padding: 24px 32px 26px; }
@@ -146,13 +168,13 @@
 .calendar ol { margin: 0; padding: 0; list-style: none; }
 .calendar li { min-height: 92px; padding: 6px 4px; border-top: 1px solid var(--line); }
 .calendar time { padding-left: 6px; font-size: 14px; color: var(--ink-3); }
-.calendar [data-outside] time { color: var(--context); }
+.calendar [data-outside] time { color: #9298a4; }
 .calendar [data-today] time { font-weight: 500; color: var(--ink); }
 .calendar li a { display: block; margin-top: 5px; padding: 3px; border-radius: 10px; background: var(--ground); font-size: 15px; line-height: 1.3; text-decoration: none; }
 .calendar li a:hover { background: var(--line-strong); }
 .calendar li a[aria-current] { background: var(--accent); color: #fff; }
 .calendar li a > * { display: block; overflow: hidden; text-overflow: ellipsis; }
-.calendar li a b { padding: 5px 7px; font-weight: 500; }
+.calendar li a b { padding: 5px 4px; font-size: 14px; font-weight: 500; hyphens: auto; overflow-wrap: anywhere; }
 .warranty { display: grid; gap: 16px; padding: 24px 28px 28px; }
 .warranty h2 { font-size: 18px; }
 .warranty > p strong { margin-right: 8px; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
@@ -188,8 +210,13 @@
   .finished td a { white-space: nowrap; }
 
   .order-clock, .order-blocks > section, .paper, .repair-cost, .warranty { padding: 20px 18px; }
-  .order-clock li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
-  .order-clock li p { grid-column: 1 / -1; }
+  .order-clock ol li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .lanes li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 14px 0; }
+  .lane { grid-row: 2; grid-column: 1 / -1; min-height: 58px; }
+  .lanes li:first-child .lane { min-height: 84px; margin-top: 10px; }
+  .lanes li:first-child .lane i { margin-top: 26px; }
+  .lanes [data-out] .lane { display: none; }
+  .order-clock ol li p { grid-column: 1 / -1; }
   /* Two long dates do not fit side by side. */
   .track figcaption + .track-names span + span { display: none; }
   .track-line + .track-names { height: auto; }
@@ -207,6 +234,7 @@
 
   .repair-cost .card-head { flex-direction: column; align-items: flex-start; gap: 2px; }
   .cost-plot, .repair-cost ol { gap: 8px; }
+  .cost-plot p span { right: 0; left: auto; }
   .cost-plot { height: 240px; }
   .cost-plot strong { font-size: 18px; }
   .repair-cost li { overflow-wrap: anywhere; font-size: 14px; }

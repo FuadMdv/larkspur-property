@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageSquareText, ReceiptText, Wrench } from "lucide-react";
 import { DeadlineTrack } from "@/components/DeadlineTrack";
+import { VendorLanes } from "@/components/VendorLanes";
 import { EstimateLines, OtherSteps, VendorLinkButtons, VendorPicker } from "@/components/OrderActions";
 import { Photo } from "@/components/Photo";
 import { Facts, PageHead } from "@/components/ui";
 import { problemName } from "@/lib/catalog";
-import { formatWhen } from "@/lib/clock";
+import { formatWhen, hoursBetween, now } from "@/lib/clock";
 import { DeskError } from "@/lib/errors";
 import { isOpen } from "@/lib/progress";
 import { requirePage } from "@/lib/session";
@@ -21,7 +22,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     if (error instanceof DeskError) notFound();
     throw error;
   });
-  const { order, row, events, invoice } = detail;
+  const { order, row, events, invoice, vendorChoices } = detail;
+  const needsVendor = isOpen(order) && !order.startedAt && !order.vendorId && vendorChoices.length > 0;
 
   return (
     <>
@@ -31,7 +33,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       </PageHead>
 
       <section className="card order-clock">
-        <DeadlineTrack order={order} />
+        <DeadlineTrack order={order} isFigureOnly={needsVendor} />
+        {needsVendor && <VendorLanes orderId={order.id} choices={vendorChoices} passed={hoursBetween(order.reportedAt, now())} allowed={hoursBetween(order.reportedAt, order.dueAt)} dueText={formatWhen(order.dueAt)} />}
         <details>
           <summary>What happened, {events.length} steps</summary>
           <ol>{events.map((event) => <li key={event.id}><time>{formatWhen(event.at)}</time><span>{event.actor}</span><p>{event.text}</p></li>)}</ol>
@@ -40,7 +43,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
       <div className="order-blocks">
         <MessageRead detail={detail} />
-        <VendorBlock detail={detail} />
+        <VendorBlock detail={detail} needsVendor={needsVendor} />
       </div>
     </>
   );
@@ -68,8 +71,10 @@ function MessageRead({ detail: { order, row, tenant, itemName } }: { detail: Ord
   );
 }
 
-function VendorBlock({ detail }: { detail: OrderDetail }) {
+function VendorBlock({ detail, needsVendor }: { detail: OrderDetail; needsVendor: boolean }) {
   const { order, row, warrantyNote } = detail;
+  // The lanes above already ask who takes it.
+  if (needsVendor) return <section className="card order-vendor"><h2><Wrench />Other steps</h2>{warrantyNote && <p>{warrantyNote}</p>}<OtherSteps detail={detail} /></section>;
   const canChangeVendor = isOpen(order) && !order.startedAt;
   return (
     <section className="card order-vendor">

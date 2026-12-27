@@ -4,7 +4,7 @@ import type { WorkOrder } from "@/lib/types";
 const short = (instant: string) => (dayOf(instant) === dayOf(now()) ? formatTime(instant) : `${formatDay(dayOf(instant))}, ${formatTime(instant)}`);
 
 /** One order's time as one line, from the report to the deadline or the last thing that happened. */
-export function DeadlineTrack({ order }: { order: WorkOrder }) {
+export function DeadlineTrack({ order, isFigureOnly }: { order: WorkOrder; /** When the vendors below draw the same hours. */ isFigureOnly?: boolean }) {
   const { reportedAt, dueAt, startedAt, visit } = order;
   // The clock stops when work starts.
   const moment = startedAt ?? now();
@@ -20,9 +20,12 @@ export function DeadlineTrack({ order }: { order: WorkOrder }) {
   const span = formatSpan(hoursBetween(moment, dueAt));
   const [figure, words] = startedAt ? [formatSpan(hoursBetween(reportedAt, startedAt)), "from the report to the start"] : [span, isLate ? "past the deadline" : "left to start work"];
 
+  const caption = <figcaption><strong className={isLate ? "red" : undefined}>{figure}</strong>{words}</figcaption>;
+  if (isFigureOnly) return <figure className="track">{caption}</figure>;
+
   return (
     <figure className="track">
-      <figcaption><strong className={isLate ? "red" : undefined}>{figure}</strong>{words}</figcaption>
+      {caption}
       <div className="track-names">
         <span style={{ left: `${nowAt * 100}%` }} data-align={edge(nowAt)}>{startedAt ? `Started ${short(startedAt)}` : `Now ${formatTime(moment)}`}</span>
         {isVisitShown && Math.abs(at(visit.from) - nowAt) > 0.14 && <span style={{ left: `${at(visit.from) * 100}%` }} data-align={edge(at(visit.from))}>Visit {short(visit.from)}</span>}

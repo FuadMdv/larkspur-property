@@ -11,15 +11,15 @@
 
   --ink: #17191e;
   --ink-2: #474c57;
-  --ink-3: #636976;
+  --ink-3: #5c626f;
   --context: #cfd4dc;       /* marks that are only there to compare with */
 
   --accent: #2348e8;        /* the brand, buttons, and what the check found */
   --accent-deep: #1c3cc9;
   --held: #a9bbff;           /* the part of a bill we do not pay, in the bars */
-  --saved: #0b8043;         /* money we did not pay, as text */
+  --saved: #0a743c;         /* money we did not pay, as text */
   --saved-bright: #1dbf73;  /* the same in charts */
-  --red: #d92d2d;           /* late, over the budget or failed. Nothing else */
+  --red: #c92424;           /* late, over the budget or failed. Nothing else */
 
   --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }

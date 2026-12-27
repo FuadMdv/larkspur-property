@@ -15,7 +15,7 @@ row for the public demo. The manager's own tables with row level security are re
 | --- | --- |
 | `/` Today | Three figures, the repair bills by month with the part held back, and the repairs that must start today. Beside the chart the bill to check: a wrong amount is struck out, the right one stands next to it with the reason, and accepting a line redoes the sum |
 | `/orders` | Open work as a board, from needing a vendor to work started. Filters offer only what is in the list. Finished work shows how much of its time each job used |
-| `/orders/W-1194` | One order: the time left as one line, the tenant's words next to the facts read from them, the vendor and the estimate |
+| `/orders/W-1194` | One order. Without a vendor: everyone who does this work on one clock, up to the deadline, by how soon they usually start. With one: the time left as a line and the estimate. Below, the tenant's words next to the facts read from them |
 | `/invoices` | One bill with the dates or prices that prove each finding. The manager lets a finding go, holds the bill or approves it, with a written reason. Another tab holds the year of bills with the part that was not paid |
 | `/repeats` | Things that keep breaking: the money spent on repairs against the price of a new one |
 | `/warranties` | The next 30 days as a calendar of last days: what to have checked while someone else still pays |
