@@ -7,7 +7,7 @@
 
 /* ---------- A white card, the only kind of box ---------- */
 
-.card { min-width: 0; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--paper); }
+.card { min-width: 0; border-radius: 18px; background: var(--paper); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .card-head h2 { font-size: 18px; }
 .card h2:has(> svg) { display: flex; align-items: center; gap: 10px; }

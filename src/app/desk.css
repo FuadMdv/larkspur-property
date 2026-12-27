@@ -8,7 +8,7 @@
 
 /* Every card has the width of one column; the booked visits take two. */
 .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-.board-column { padding: 14px 10px 10px; border-radius: 16px; background: #eceef2; }
+.board-column { padding: 14px 10px 10px; border-radius: 16px; background: #e4e7ee; }
 .board-column h2 { padding: 0 6px 12px; font-size: 16px; white-space: nowrap; }
 .board-column h2 span { margin-left: 4px; font-weight: 400; color: var(--ink-3); }
 .board-column > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -60,6 +60,8 @@
 .order-vendor .lines + * { margin-top: 0; }
 .inline-form { display: flex; flex-wrap: wrap; gap: 8px; }
 
+.invoice-year { display: grid; height: min(640px, calc(100dvh - 130px)); }
+
 /* ---------- Invoices: the list, and one bill with the proof of what is wrong ---------- */
 
 .invoices { display: grid; grid-template-columns: 362px minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -110,22 +112,29 @@
 /* ---------- Repeat repairs: what broke, and what it has cost against a new one ---------- */
 
 .repeats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.repeat { display: block; padding: 8px; text-decoration: none; transition: border-color 150ms; }
-.repeat:hover { border-color: #b9c0cc; }
-.repeat[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.repeat > div { padding: 14px; }
-.repeat h2 { font-size: 20px; letter-spacing: -0.02em; }
-.repeat-sums { display: flex; gap: 28px; margin: 14px 0 12px; color: var(--ink-3); }
-.repeat-sums strong { display: block; font-size: 30px; font-weight: 500; line-height: 1.15; letter-spacing: -0.04em; color: var(--ink); }
-.repeat .bar { gap: 2px; margin-bottom: 10px; }
-.repeat .bar[data-over] i { background: var(--red); }
+.repeat { padding: 18px 22px; text-decoration: none; }
+.repeat h2 { font-size: 16px; font-weight: 400; }
+.repeat small { color: inherit; opacity: 0.75; }
+.repeat-sum { margin: 10px 0 2px; }
+.repeat-sum strong { margin-right: 8px; font-size: 36px; font-weight: 550; line-height: 1.2; letter-spacing: -0.04em; }
+.repeat[aria-current] { background: var(--accent); color: #fff; }
+.repeat[aria-current] :is(.red, .quiet) { color: #dfe6ff; }
 
-.chain { margin-top: 16px; padding: 22px 32px 26px; }
-.chain ol { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 28px; margin: 18px 0 0; padding: 0; list-style: none; }
-.chain li > * { display: block; }
-.chain li strong { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; }
-.chain li a { text-decoration: none; }
-.chain li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.repair-cost { margin-top: 16px; padding: 20px 24px 24px; }
+.repair-cost header p { color: var(--ink-3); }
+.cost-plot { position: relative; display: flex; align-items: flex-end; gap: 24px; height: max(240px, calc(100dvh - 480px)); margin-top: 18px; border-bottom: 1px solid var(--line-strong); }
+.cost-plot div { position: relative; flex: 1; }
+.cost-plot div::before { content: ""; position: absolute; inset: 0 50% 0 0; border-radius: 12px 12px 0 0; background: #dfe3ea; }
+.cost-plot div[data-over]::before { background: var(--accent); }
+.cost-plot strong { position: absolute; bottom: calc(100% + 4px); font-size: 26px; line-height: 1.2; font-weight: 550; letter-spacing: -0.03em; }
+/* The price of a new one: every column above this line is money lost. */
+.cost-plot p { position: absolute; right: 0; left: 0; border-top: 2px dashed var(--ink); }
+.cost-plot p span { position: absolute; left: 0; bottom: 8px; padding: 4px 11px; border-radius: 8px; background: var(--ink); color: #fff; }
+.repair-cost ol { display: flex; gap: 24px; margin: 14px 0 0; padding: 0; list-style: none; }
+.repair-cost li { flex: 1; min-width: 0; }
+.repair-cost li small { display: block; margin-top: 2px; }
+.repair-cost li a { text-decoration: none; }
+.repair-cost li a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Warranties: the last days on a calendar ---------- */
 
@@ -150,13 +159,15 @@
 
 /* ---------- Vendors ---------- */
 
-.vendors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.vendor { display: flex; gap: 18px; height: 100%; padding: 8px; text-decoration: none; transition: border-color 150ms; }
-.vendor:hover { border-color: #b9c0cc; }
-.vendor > div { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px; }
-.vendor h2 { font-size: 18px; line-height: 1.25; }
-.vendor-speed { margin: 18px 0 10px; }
-.vendor-speed strong { display: block; font-size: 32px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; white-space: nowrap; }
+.vendors { padding: 4px 0 6px; }
+.vendors td:first-child a { font-weight: 500; text-decoration: none; }
+.vendors td:first-child a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vendors td small { display: block; }
+.vendors .vendor-speed { width: 36%; }
+.vendor-speed div { display: flex; align-items: center; gap: 12px; padding-right: 104px; }
+.vendor-speed i { flex: none; height: 26px; border-radius: 7px; background: #dfe3ea; }
+.vendor-speed b { white-space: nowrap; }
+.vendors tbody tr:first-child .vendor-speed i { background: var(--accent); }
 
 /* ---------- Owners: their buildings, each with its budget ---------- */
 
@@ -176,7 +187,6 @@
 .owner-building small.red { color: var(--red); }
 
 @media (max-width: 1240px) {
-  .vendors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board-column[data-wide] { grid-column: 1 / -1; }
   .order-blocks, .invoices, .warranties { grid-template-columns: minmax(0, 1fr); }
@@ -189,7 +199,7 @@
   .finished tr > :first-child { padding-left: 14px; }
   .finished td a { white-space: nowrap; }
 
-  .order-clock, .order-blocks > section, .paper, .chain, .warranty { padding: 20px 18px; }
+  .order-clock, .order-blocks > section, .paper, .repair-cost, .warranty { padding: 20px 18px; }
   .order-clock li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
   .order-clock li p { grid-column: 1 / -1; }
   /* Two long dates do not fit side by side. */
@@ -201,14 +211,23 @@
   .invoice-list { display: flex; gap: 6px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; }
   .invoice-list li { flex: none; width: 290px; }
   .invoice-list a > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .paper-head { flex-direction: column; gap: 16px; }
+  .paper-head { flex-direction: column; align-items: flex-start; gap: 16px; }
   .paper-pay { text-align: left; }
   .finding header { flex-wrap: wrap; gap: 4px 12px; }
   .paper-lines .num { width: 84px; }
   .paper-decision > * { flex: 1 1 100%; }
 
-  .chain .card-head { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .chain ol { grid-auto-flow: row; gap: 16px; }
+  .repair-cost .card-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .cost-plot, .repair-cost ol { gap: 8px; }
+  .cost-plot { height: 240px; }
+  .cost-plot strong { font-size: 18px; }
+  .repair-cost li { overflow-wrap: anywhere; font-size: 14px; }
+
+  .vendors :is(th, td) { padding-inline: 0 12px; }
+  .vendors tr > :first-child { padding-left: 16px; }
+  .vendors .vendor-speed { width: auto; }
+  .vendors .vendor-speed i { display: none; }
+  .vendors .vendor-speed div { padding: 0; }
 
   /* On a phone the calendar becomes a list of its last days. */
   .calendar-week, .calendar [data-empty] { display: none; }
@@ -218,7 +237,7 @@
 
   .board, .board-column[data-wide] > div { grid-template-columns: minmax(0, 1fr); }
   .board-column[data-empty] { display: none; }
-  .repeats, .vendors { grid-template-columns: minmax(0, 1fr); }
+  .repeats { grid-template-columns: minmax(0, 1fr); }
   .owner { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
   .owner ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
   .calendar li a { display: flex; align-items: center; gap: 8px; }

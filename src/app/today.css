@@ -1,51 +1,85 @@
-/* The home screen: every building with its bills and its next repair, and the bill to check beside them. */
+/* The home screen: three figures, the bills of the year with the bill to check beside them, and what must start today. */
 
-.today { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 348px; gap: 16px 20px; min-height: 100%; }
-.today-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.today-head h1 { font-size: 32px; font-weight: 500; line-height: 1.15; letter-spacing: -0.035em; }
+.today { display: grid; grid-template: auto auto minmax(300px, 1fr) auto / minmax(0, 1fr) 356px; gap: 16px; min-height: 100%; }
+.today-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 4px; }
+.today-head h1 { font-size: 32px; font-weight: 550; line-height: 1.15; letter-spacing: -0.035em; }
 .today-head p { margin-top: 2px; color: var(--ink-3); }
 
-/* ---------- The buildings: one line each ---------- */
+.tile { min-width: 0; padding: 18px 22px 20px; border-radius: 18px; background: var(--paper); }
+.tile > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 32px; }
+.tile > header h2 { font-size: 18px; }
 
-.buildings { display: flex; flex-direction: column; padding: 20px 12px 10px; }
-.buildings .card-head, .buildings-total { padding-inline: 12px; }
-.buildings .card-head ul, .costs .card-head ul { display: flex; gap: 18px; }
-.buildings .card-head li { display: flex; align-items: center; gap: 8px; }
-.buildings .card-head li i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
-.buildings [data-held] { background: var(--held) !important; }
-.buildings-total { margin: 6px 0 14px; color: var(--ink-3); }
-.buildings-total strong { margin-right: 5px; font-size: 34px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; color: var(--ink); }
-.buildings-total b { font-weight: 500; color: var(--ink); }
-.building-list { display: grid; grid-auto-rows: minmax(60px, 1fr); flex: 1; }
-.building-list li { display: grid; border-top: 1px solid var(--line); }
-.building-list a { display: grid; grid-template-columns: 136px minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: 20px; padding: 6px 12px; color: inherit; text-decoration: none; transition: background 0.15s; }
-.building-list a:hover { background: var(--soft); }
-.building-list :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.building-list b { font-weight: 500; }
-.building-list small { color: var(--ink-3); }
-.building-list small.red { color: var(--red); }
-.building-bills { display: grid; grid-template-columns: minmax(0, 1fr) 72px; align-items: center; gap: 12px; }
-.building-bills > :last-child { text-align: right; white-space: nowrap; }
-.building-bar { display: flex; gap: 3px; }
-.building-bar i { height: 26px; border-radius: 6px; background: var(--accent); }
-.buildings-more { display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink-2); }
-.buildings-more:hover { color: var(--ink); }
+/* ---------- Three figures ---------- */
+
+.today-figures { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.figure { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 6px 18px; padding: 16px 22px 18px; border-radius: 18px; background: var(--paper); text-decoration: none; }
+.figure h2 { grid-column: 1 / -1; font-size: 16px; font-weight: 400; color: var(--ink-2); }
+.figure strong { font-size: 44px; font-weight: 550; line-height: 1; letter-spacing: -0.05em; }
+.figure p { justify-self: end; font-size: 15px; line-height: 1.3; text-align: right; color: var(--ink-3); }
+.figure p b { display: block; color: var(--ink); }
+.figure:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
+.figure[data-main] { background: var(--accent); color: #fff; }
+.figure[data-main] :is(h2, p) { color: #dfe6ff; }
+.figure[data-main] p b { color: #fff; }
+
+/* ---------- The bills of the year ---------- */
+
+.months { display: flex; flex-direction: column; }
+.months header ul { display: flex; gap: 18px; color: var(--ink-3); }
+.months header li { display: flex; align-items: center; gap: 8px; }
+.months header li::before { content: ""; width: 10px; height: 10px; border-radius: 5px; background: var(--accent); }
+.months header li[data-held]::before { background: var(--held); }
+/* The highest step stands below the header, so the names of the month above a column have room. */
+.month-plot { position: relative; flex: 1; min-height: 190px; margin: 26px 0 30px 48px; }
+.month-step { position: absolute; right: 0; left: -48px; height: 0; font-size: 14px; line-height: 0; color: var(--ink-3); }
+.month-step::after { content: ""; position: absolute; right: 0; left: 48px; border-top: 1px solid var(--line); }
+.month-columns { position: absolute; inset: 0; display: flex; }
+.month-columns button { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; min-width: 0; padding: 0 9px; border: 0; background: none; }
+/* The name hangs below the plot, so a column is measured against the plot alone. */
+.month-columns small { position: absolute; top: 100%; right: 0; left: 0; padding-top: 9px; line-height: 21px; text-align: center; }
+.month-columns [aria-pressed="true"] small { color: var(--ink); font-weight: 500; }
+.month-column { position: relative; display: flex; flex-direction: column; gap: 3px; }
+.month-column i { flex-basis: 0; border-radius: 7px; background: #dfe3ea; transition: background 0.15s; }
+.month-column [data-held] { background: #eff1f5; }
+.month-columns [aria-pressed="true"] .month-column i { background: var(--accent); }
+.month-columns [aria-pressed="true"] .month-column [data-held] { background: var(--held); }
+.month-tip { position: absolute; z-index: 1; bottom: calc(100% + 8px); left: 50%; padding: 7px 12px; border-radius: 10px; background: var(--ink); font-size: 14px; line-height: 1.35; color: #c9cdd6; text-align: left; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+.month-tip b { display: block; font-size: 16px; color: #fff; }
+.month-columns button:nth-child(n + 11) .month-tip { right: 0; left: auto; transform: none; }
+.month-columns button:first-child .month-tip { left: 0; transform: none; }
+
+/* ---------- What must start today ---------- */
+
+.due { grid-column: 1 / -1; padding-bottom: 10px; }
+.due header a { color: var(--ink-3); text-decoration: none; }
+.due header a:hover { color: var(--ink); }
+.due table { width: 100%; border-collapse: collapse; text-align: left; }
+.due :is(th, td) { padding: 0 20px 0 0; white-space: nowrap; }
+.due th { height: 34px; font-size: 14px; font-weight: 400; color: var(--ink-3); }
+.due :is(th, td):nth-child(2) { width: 40%; white-space: normal; }
+.due td { height: 44px; border-top: 1px solid var(--line); color: var(--ink-2); }
+.due td:first-child a { color: var(--ink); font-weight: 500; text-decoration: none; }
+.due td:first-child a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.due td.red { color: var(--red); }
+.due :is(th, td):last-child { padding: 0; text-align: right; }
 
 /* ---------- The bill to check ---------- */
 
-.bills { display: flex; flex-direction: column; padding: 14px 20px 20px; }
-.bills nav { display: flex; align-items: center; gap: 2px; margin-right: -9px; white-space: nowrap; color: var(--ink-3); }
-.bills nav button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: none; color: var(--ink); }
+.bills { display: flex; flex-direction: column; }
+.bills nav { display: flex; align-items: center; gap: 2px; margin-right: -8px; white-space: nowrap; color: var(--ink-3); }
+.bills nav button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 9px; background: none; color: var(--ink); }
 .bills nav button:hover { background: var(--soft); }
+.bills h2 { display: flex; align-items: center; gap: 8px; line-height: 1.25; }
+.bill-foot :is(strong, span) { white-space: nowrap; }
 .bill { display: flex; flex: 1; flex-direction: column; }
+.bill .bill-foot { margin-top: auto; }
 .bill-head { display: flex; align-items: baseline; gap: 13px; padding: 14px 0 12px; }
 .bill-head > div { flex: 1; min-width: 0; }
 .bill-head h3 { font-size: 18px; }
 .bill-head small { display: block; }
 .bill-head a { color: var(--ink-2); text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 
-.bill-lines { display: flex; flex: 1; flex-direction: column; }
-.bill-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; align-content: center; flex: 1; max-height: 78px; padding: 12px 0; border-top: 1px solid var(--line); }
+.bill-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; padding: 11px 0; border-top: 1px solid var(--line); }
 .bill-amount { grid-column: 3; min-width: 58px; font-weight: 500; text-align: right; }
 .bill-lines del { grid-column: 2; text-align: right; color: var(--ink-3); }
 .bill-reason { grid-row: 2; grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--accent-deep); }
@@ -62,50 +96,26 @@
 .bill-foot p { display: flex; align-items: baseline; justify-content: space-between; }
 .bill-foot strong { font-size: 30px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; }
 
-/* ---------- The year in bills, on the page of the invoices ---------- */
-
-.costs { display: flex; flex-direction: column; height: min(640px, calc(100dvh - 130px)); padding: 22px 28px 18px; }
-.costs ul { display: flex; gap: 20px; }
-.costs li { display: flex; align-items: center; gap: 8px; }
-.costs li i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
-.costs li [data-held] { background: var(--saved-bright); }
-.costs-total { margin: 6px 0 16px; color: var(--ink-3); }
-.costs-total strong { margin-right: 9px; font-size: 34px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; color: var(--ink); }
-
-.plot { position: relative; flex: 1; min-height: 150px; margin: 0 0 30px 46px; font-size: 14px; }
-.plot-step { position: absolute; right: 0; left: 0; border-top: 1px solid var(--line); line-height: 0; color: var(--ink-3); text-indent: -46px; }
-.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--accent); }
-.plot [data-held] { color: var(--saved-bright); }
-.plot-area { fill: currentColor; opacity: 0.09; }
-.plot-line { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.plot-months { position: absolute; inset: 0 0 -30px; display: flex; }
-.plot-months button { flex: 1; padding: 0 0 4px; border: 0; border-radius: 8px; background: none; line-height: 20px; color: var(--ink-3); display: flex; align-items: flex-end; justify-content: center; }
-.plot-months button:hover { background: rgb(23 25 30 / 0.03); }
-.plot-months [aria-pressed="true"] { background: rgb(23 25 30 / 0.05); font-weight: 500; color: var(--ink); }
-.plot-point { position: absolute; width: 13px; height: 13px; margin: -6.5px; border: 3px solid var(--paper); border-radius: 50%; background: var(--accent); pointer-events: none; }
-.plot-point[data-held] { background: var(--saved-bright); }
-.plot-tip { position: absolute; top: 38%; display: grid; gap: 3px; width: 172px; margin-left: 38px; padding: 10px 14px; border-radius: 11px; background: var(--ink); color: #c9cdd6; pointer-events: none; }
-.plot-tip[data-left] { margin-left: -210px; }
-.plot-tip span { display: flex; justify-content: space-between; }
-.plot-tip b { color: #fff; }
-
 @media (max-width: 1240px) {
   .today { grid-template: none / minmax(0, 1fr); }
-  .today > * { grid-area: auto; }
+  .month-plot { min-height: 240px; }
 }
 @media (max-width: 860px) {
   .today-head { flex-direction: column; align-items: stretch; gap: 16px; }
   .today-head h1 { font-size: 28px; }
-  .building-list { grid-auto-rows: auto; }
-  .building-list a { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 14px; }
-  .building-list .building-next b { white-space: normal; }
-  .costs, .bills { padding-inline: 18px; }
-  .costs .card-head { flex-wrap: wrap; gap: 8px; }
-  .costs .card-head li { white-space: nowrap; }
-  .plot { margin-left: 38px; }
-  .plot-step { text-indent: -38px; }
-  /* The sums of the month stand under the chart, where they cover nothing. */
-  .costs { height: auto; }
-  .plot { flex: none; height: 170px; margin-bottom: 128px; }
-  .plot .plot-tip { top: calc(100% + 38px); left: -38px !important; width: calc(100% + 38px); margin: 0; }
+  .today-figures { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .tile { padding-inline: 18px; }
+  .months > header { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .month-plot { margin-left: 38px; }
+  .month-step { left: -38px; }
+  .month-step::after { left: 38px; }
+  .month-columns button { padding: 0 3px; }
+  .month-columns button:nth-child(even) small { visibility: hidden; }
+  .due thead { display: none; }
+  .due tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 11px 0; border-top: 1px solid var(--line); }
+  .due td { height: auto; padding: 0; border: 0; white-space: normal; }
+  .due td:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+  .due td:nth-child(3) { display: none; }
+  .due td:nth-child(4) { display: none; }
+  .due td:nth-child(5) { grid-area: 1 / 2; }
 }

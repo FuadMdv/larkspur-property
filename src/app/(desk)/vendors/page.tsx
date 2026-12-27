@@ -12,31 +12,32 @@ const byAverage = (a: VendorRow, b: VendorRow) => (a.averageResponseHours ?? Inf
 export default async function VendorsPage() {
   await requirePage("manager", "/vendors");
   const vendors = (await listVendors()).sort(byAverage);
+  const slowest = Math.max(...vendors.map((vendor) => vendor.averageResponseHours ?? 0));
 
   return (
     <>
       <PageHead title="Vendors" note="The quickest first, from the report to the start of work." />
-      <ul className="vendors">{vendors.map((vendor) => <li key={vendor.id}><VendorCard vendor={vendor} /></li>)}</ul>
+      <section className="card vendors">
+        <table className="table">
+          <thead><tr><th>Vendor</th><th className="vendor-speed">Time to start</th><th className="wide-only">Open jobs</th><th className="wide-only">Held back</th><th>Insured until</th></tr></thead>
+          <tbody>{vendors.map((vendor) => <VendorRowView key={vendor.id} vendor={vendor} slowest={slowest} />)}</tbody>
+        </table>
+      </section>
     </>
   );
 }
 
-function VendorCard({ vendor }: { vendor: VendorRow }) {
-  const { name, trades, averageResponseHours: average, openJobs, lateJobs, questionedCents } = vendor;
+function VendorRowView({ vendor, slowest }: { vendor: VendorRow; slowest: number }) {
+  const { name, trades, averageResponseHours: average, openJobs, lateJobs, questionedCents, insurance, insuredUntil } = vendor;
   return (
-    <Link className="card vendor" href={`/orders?show=done&q=${encodeURIComponent(name)}`}>
-      <div>
-        <h2>{name}</h2>
-        <small>{trades.map((trade) => TRADES[trade]).join(", ")}</small>
-        <p className="vendor-speed"><strong>{average === null ? "New" : formatSpan(average)}</strong><small>{average === null ? "no jobs yet" : "to start"}</small></p>
-        <p>{openJobs || "No"} open {openJobs === 1 ? "job" : "jobs"}{lateJobs > 0 && <span className="red">, {lateJobs} late</span>}{questionedCents > 0 && <span className="saved">, {dollars(questionedCents)} held</span>}</p>
-        <Insurance vendor={vendor} />
-      </div>
-    </Link>
+    <tr>
+      <td><Link href={`/orders?show=done&q=${encodeURIComponent(name)}`}>{name}</Link><small>{trades.map((trade) => TRADES[trade]).join(", ")}</small></td>
+      <td className="vendor-speed">
+        {average === null ? <span className="quiet">No jobs yet</span> : <div><i style={{ width: `${(average / slowest) * 100}%` }} /><b>{formatSpan(average)}</b></div>}
+      </td>
+      <td className="wide-only">{openJobs || <span className="quiet">None</span>}{lateJobs > 0 && <span className="red">, {lateJobs} late</span>}</td>
+      <td className="wide-only">{questionedCents > 0 ? dollars(questionedCents) : <span className="quiet">None</span>}</td>
+      <td className={insurance === "ended" ? "red" : undefined}>{insurance === "ended" && "Ended "}{formatDate(insuredUntil)}</td>
+    </tr>
   );
-}
-
-function Insurance({ vendor: { insurance, insuredUntil } }: { vendor: VendorRow }) {
-  if (insurance === "ended") return <p className="red">Insurance ended {formatDate(insuredUntil)}</p>;
-  return <p className={insurance === "valid" ? "quiet" : undefined}>Insured until {formatDate(insuredUntil)}</p>;
 }

@@ -5,8 +5,8 @@ import { resetData } from "@/lib/db";
 import { checkInvoice } from "@/lib/invoice-check";
 import { lineNotes } from "@/lib/line-notes";
 import { lineCents } from "@/lib/money";
-import { listInvoices, listMonthTotals } from "@/lib/views/manager";
-import { billsToDecide, currentMonth } from "@/lib/views/today";
+import { listInvoices, listMonthTotals, listOrders } from "@/lib/views/manager";
+import { billsToDecide, currentMonth, deskFigures, dueToday } from "@/lib/views/today";
 
 beforeEach(resetData);
 
@@ -38,6 +38,17 @@ describe("the bills to decide", () => {
     const bills = billsToDecide(await listInvoices());
     expect(bills.slice(0, 2).map((b) => b.id)).toEqual(["I-1178", "I-1179"]);
     expect(bills.slice(-2).every((b) => b.check.findings.length === 0)).toBe(true);
+  });
+});
+
+describe("the work of today", () => {
+  it("counts the open repairs, the late one and the bills that wait", async () => {
+    const figures = deskFigures(await listOrders(), billsToDecide(await listInvoices()));
+    expect(figures).toMatchObject({ open: 11, next: { id: "W-1187", isLate: true }, bills: 10, askedCents: 338_500 });
+  });
+
+  it("lists what must start before midnight, without the job that has begun", async () => {
+    expect(dueToday(await listOrders()).map((order) => order.id)).toEqual(["W-1187", "W-1194", "W-1190", "W-1191"]);
   });
 });
 

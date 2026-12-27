@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { RepairSteps } from "@/components/RepairSteps";
 import { PageHead } from "@/components/ui";
-import { formatDate } from "@/lib/clock";
 import { dollars } from "@/lib/money";
 import { requirePage } from "@/lib/session";
 import { listRepeats, type ChainRow } from "@/lib/views/control";
@@ -22,43 +22,24 @@ export default async function RepeatsPage({ searchParams }: { searchParams: Prom
       <section className="repeats">
         {chains.map((chain) => <RepeatCard key={chain.orderId} chain={chain} isChosen={chain === chosen} />)}
       </section>
-      <section className="card chain">
-        <header className="card-head"><h2>{chosen.itemName}, {chosen.place}</h2><small>{chosen.repairs.length} repairs in {chosen.days} days{chosen.sameVendorCameBack && ", the same vendor came back"}</small></header>
-        <ol>
-          {chosen.repairs.map((repair) => {
-            const isUnpaid = repair.isNewest && chosen.pendingCents > 0;
-            return (
-              <li key={repair.orderId}>
-                <strong>{dollars(isUnpaid ? chosen.pendingCents : repair.paidCents)}</strong>
-                <Link href={`/orders/${repair.orderId}`}>{repair.summary}</Link>
-                <small>{formatDate(repair.day)}{repair.vendorName && `, ${repair.vendorName}`}{isUnpaid && ", not paid yet"}</small>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+      <RepairSteps chain={chosen} />
     </>
   );
 }
 
 /** One thing: what its repairs have cost so far against the price of a new one. */
 function RepeatCard({ chain, isChosen }: { chain: ChainRow; isChosen: boolean }) {
-  const { replacementCents, repairs, pendingCents } = chain;
+  const { replacementCents } = chain;
   const cost = costOf(chain);
   const over = replacementCents === null ? 0 : cost - replacementCents;
-  // The longer of the two sums fills the line.
-  const scaleCents = Math.max(cost, replacementCents ?? 0);
 
   return (
     <Link className="card repeat" href={`/repeats?id=${chain.orderId}`} aria-current={isChosen || undefined} scroll={false}>
       <div>
         <h2>{chain.itemName}</h2>
         <small>{chain.place}</small>
-        <p className="repeat-sums"><span><strong>{dollars(cost)}</strong>on repairs</span><span><strong>{replacementCents === null ? "Not known" : dollars(replacementCents)}</strong>for a new one</span></p>
-        <div className="bar" data-over={over > 0 || undefined} aria-hidden="true">
-          {repairs.map((repair) => <i key={repair.orderId} style={{ width: `${((repair.isNewest && pendingCents ? pendingCents : repair.paidCents) / scaleCents) * 100}%` }} />)}
-        </div>
-        {replacementCents !== null && <p className={over > 0 ? "red" : "quiet"}>{over > 0 ? `${dollars(over)} more than a new one` : `${dollars(-over)} left before a new one is cheaper`}</p>}
+        <p className="repeat-sum"><strong>{dollars(cost)}</strong>on repairs</p>
+        {replacementCents !== null && <p className={over > 0 ? "red" : "quiet"}>{over > 0 ? `A new one costs ${dollars(over)} less` : `A new one costs ${dollars(-over)} more`}</p>}
       </div>
     </Link>
   );

@@ -1,10 +1,8 @@
 import { dayOf, now } from "../clock";
-import { readAll } from "../db";
-import { apartmentsIn } from "../facts";
 import type { MonthTotal } from "../types";
 import type { InvoiceRow, OrderRow } from "./manager";
 
-// The home screen: the buildings, what this month's bills hide, and which of them to decide first.
+// The home screen: the work of the day, what this month's bills hide, and which of them to decide first.
 
 /** What we do not pay of a bill: by the decision, or by the check while it still waits. */
 const heldBack = ({ status, approvedCents, check }: InvoiceRow) => check.invoicedCents - (status === "approved" ? (approvedCents ?? 0) : check.payCents);
@@ -31,22 +29,17 @@ export function billsToDecide(invoices: InvoiceRow[]): InvoiceRow[] {
     .sort((a, b) => Number(!questioned(a)) - Number(!questioned(b)) || Number(a.check.needsReason) - Number(b.check.needsReason) || questioned(b) - questioned(a));
 }
 
-export type HomeBuilding = {
-  id: string; name: string; district: string; apartments: number; orders: OrderRow[];
-  /** What vendors billed for it this month, and the part of it we do not pay. */
-  billedCents: number; heldCents: number;
-};
+const mustStartToday = ({ startedAt, dueAt }: OrderRow) => !startedAt && dayOf(dueAt) <= dayOf(now());
 
-/** Every building with its open repairs and its bills: the one whose work runs out of time first leads, the quiet ones follow. */
-export async function listHomeBuildings(open: OrderRow[], invoices: InvoiceRow[]): Promise<HomeBuilding[]> {
-  const { buildings } = await readAll();
-  const bills = billsOf(thisMonth(), invoices);
-  const place = (id: string) => open.findIndex((order) => order.buildingId === id) + 1 || Infinity;
-  return buildings
-    .map((building) => ({
-      id: building.id, name: building.name, district: building.district, apartments: apartmentsIn(building),
-      orders: open.filter((order) => order.buildingId === building.id),
-      ...totalOf(bills.filter((bill) => bill.papers.order.buildingId === building.id)),
-    }))
-    .sort((a, b) => place(a.id) - place(b.id) || a.name.localeCompare(b.name));
-}
+/** Repairs whose time to start runs out today or has run out already, the nearest deadline first. */
+export const dueToday = (open: OrderRow[]) => open.filter(mustStartToday);
+
+/** `next` is the repair whose time runs out first. */
+export type DeskFigures = { open: number; next: OrderRow | null; bills: number; askedCents: number };
+
+export const deskFigures = (open: OrderRow[], bills: InvoiceRow[]): DeskFigures => ({
+  open: open.length,
+  next: dueToday(open)[0] ?? null,
+  bills: bills.length,
+  askedCents: bills.reduce((sum, { check }) => sum + check.invoicedCents, 0),
+});

@@ -7,19 +7,19 @@ estimate and the past repairs of the same thing. Larkspur and everyone in it are
 Next.js 16, React 19, TypeScript, Zod, Vitest. Data lives in memory, or in one Postgres
 row for the public demo. The manager's own tables with row level security are ready and tested.
 
-![What each building was billed this month, the next repair in each, and a bill to check](docs/home.png)
+![Three figures, the repair bills of the year, a bill to check, and what must start today](docs/home.png)
 
 ## Screens
 
 | Screen | What it does |
 | --- | --- |
-| `/` Today | A line for each building: what it was billed this month, the part held back and its next repair, a late one in red. Beside it the bill to check: a wrong amount is struck out, the right one stands next to it with the reason, and accepting a line redoes the sum |
+| `/` Today | Three figures, the repair bills by month with the part held back, and the repairs that must start today. Beside the chart the bill to check: a wrong amount is struck out, the right one stands next to it with the reason, and accepting a line redoes the sum |
 | `/orders` | Open work as a board, from needing a vendor to work started. Filters offer only what is in the list. Finished work shows how much of its time each job used |
 | `/orders/W-1194` | One order: the time left as one line, the tenant's words next to the facts read from them, the vendor and the estimate |
-| `/invoices` | One bill with the dates or prices that prove each finding. The manager lets a finding go, holds the bill or approves it, with a written reason. A second tab holds the year of bills with the part that was not paid |
+| `/invoices` | One bill with the dates or prices that prove each finding. The manager lets a finding go, holds the bill or approves it, with a written reason. Another tab holds the year of bills with the part that was not paid |
 | `/repeats` | Things that keep breaking: the money spent on repairs against the price of a new one |
 | `/warranties` | The next 30 days as a calendar of last days: what to have checked while someone else still pays |
-| `/vendors` | A card for each vendor: how long until they start, late jobs, money held and insurance dates |
+| `/vendors` | The vendors by how fast they start, with late jobs, money held and insurance dates |
 | `/owners` | The buildings of each owner with December spend against the budget, and the estimates that wait for a yes |
 | `/tenant` | The tenant's phone page: what happens next, and a form that reads a message and asks to check the facts |
 | `/owner` | The owner approves or declines an estimate above the limit |

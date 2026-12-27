@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { checkInvoice, type InvoiceCheck } from "@/lib/invoice-check";
 import { lineNotes, type LineNote } from "@/lib/line-notes";
-import { dollars, lineCents } from "@/lib/money";
+import { dollars, lineCents, totalCents } from "@/lib/money";
 import type { CostLine } from "@/lib/types";
 import type { InvoiceRow } from "@/lib/views/manager";
 import { useSend } from "../use-send";
 
 /**
- * A vendor's bill, already checked: a wrong amount is struck out, the right one stands beside it with the reason.
+ * A vendor's bill, already checked. Only the lines in question are named: the wrong amount is struck out, the right
+ * one stands beside it with the reason. The lines that are as agreed stand as one sum.
  * Accepting a line redoes the sum with the same function the server uses for the decision.
  */
 export function BillCheck({ invoice, onDecided }: { invoice: InvoiceRow; onDecided: (what: string) => void }) {
@@ -21,6 +22,8 @@ export function BillCheck({ invoice, onDecided }: { invoice: InvoiceRow; onDecid
   const { papers, vendorName, place, summary, number } = invoice;
   const check = checkInvoice({ ...papers, accepted });
   const notes = lineNotes(invoice);
+  const questioned = papers.invoice.lines.filter((line) => notes.has(line.code));
+  const agreed = papers.invoice.lines.filter((line) => !notes.has(line.code));
   const isRight = !check.holdCents && !check.claimCents;
   const toggle = (code: string) => setAccepted(accepted.includes(code) ? accepted.filter((c) => c !== code) : [...accepted, code]);
 
@@ -38,9 +41,10 @@ export function BillCheck({ invoice, onDecided }: { invoice: InvoiceRow; onDecid
       </header>
 
       <ul className="bill-lines">
-        {papers.invoice.lines.map((line) => (
+        {questioned.map((line) => (
           <BillLine key={line.code} line={line} note={notes.get(line.code)} isAccepted={accepted.includes(line.code)} onToggle={() => toggle(line.code)} />
         ))}
+        {agreed.length > 0 && <li><span className="bill-line quiet">{agreed.length === 1 ? agreed[0].label : `${agreed.length} lines as agreed`}</span><span className="bill-amount">{dollars(totalCents(agreed))}</span></li>}
       </ul>
 
       <footer className="bill-foot">
@@ -75,5 +79,5 @@ function BillLine({ line, note, isAccepted, onToggle }: BillLineProps) {
 
 function verdict({ holdCents, claimCents }: InvoiceCheck) {
   if (holdCents) return `${dollars(holdCents)} held back`;
-  return claimCents ? `${dollars(claimCents)} to claim back` : "Every line is right";
+  return claimCents ? `Claim ${dollars(claimCents)}` : "Every line is right";
 }
