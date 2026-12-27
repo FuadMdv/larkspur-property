@@ -6,7 +6,7 @@ import { checkInvoice } from "@/lib/invoice-check";
 import { lineNotes } from "@/lib/line-notes";
 import { lineCents } from "@/lib/money";
 import { listInvoices, listMonthTotals, listOrders } from "@/lib/views/manager";
-import { billsToDecide, currentMonth, deskFigures, dueToday } from "@/lib/views/today";
+import { billsToDecide, currentMonth, deskFigures, dueToday, openByTrade } from "@/lib/views/today";
 
 beforeEach(resetData);
 
@@ -42,9 +42,14 @@ describe("the bills to decide", () => {
 });
 
 describe("the work of today", () => {
-  it("counts the open repairs, the late one and the bills that wait", async () => {
-    const figures = deskFigures(await listOrders(), billsToDecide(await listInvoices()));
-    expect(figures).toMatchObject({ open: 11, next: { id: "W-1187", isLate: true }, bills: 10, askedCents: 338_500 });
+  it("counts the open repairs, those that start today and the bills that wait", async () => {
+    const figures = deskFigures(await listOrders(), billsToDecide(await listInvoices()), [{ id: "2026-11", billedCents: 20_000, heldCents: 5_000 }]);
+    expect(figures).toMatchObject({ open: 11, startToday: 4, bills: 10, askedCents: 338_500, yearHeldCents: 5_000, yearShare: 0.25 });
+  });
+
+  it("puts the small kinds of work together", async () => {
+    const shares = openByTrade(await listOrders());
+    expect(shares.map(({ name, count }) => [name, count])).toEqual([["Plumbing", 5], ["Appliances", 2], ["Heating", 1], ["Other work", 3]]);
   });
 
   it("lists what must start before midnight, without the job that has begun", async () => {

@@ -1,32 +1,28 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { hoursBetween, formatSpan, now } from "@/lib/clock";
 import { dollars } from "@/lib/money";
-import type { MonthTotal } from "@/lib/types";
 import type { DeskFigures } from "@/lib/views/today";
 
-/** The desk in three figures. The first one names the repair to start with, so it carries the color. */
-export function Figures({ figures, month }: { figures: DeskFigures; month: MonthTotal }) {
-  const { open, next, bills, askedCents } = figures;
+/** The desk in three figures. They stand on the window itself, without cards. */
+export function Figures({ figures }: { figures: DeskFigures }) {
+  const { open, startToday, bills, askedCents, yearHeldCents, yearShare } = figures;
   return (
     <div className="today-figures">
-      <Figure href={next ? `/orders/${next.id}` : "/orders"} title="Open repairs" value={open} isMain>
-        {next && <><b>{next.place}</b>{next.isLate ? `${formatSpan(hoursBetween(next.dueAt, now()))} late` : `${formatSpan(hoursBetween(now(), next.dueAt))} left`}</>}
-      </Figure>
-      <Figure href="/invoices?show=year" title="Held back in December" value={dollars(month.heldCents)}><b>{Math.round((month.heldCents / month.billedCents) * 100)}%</b>of the bills</Figure>
-      <Figure href="/invoices" title="Bills to decide" value={bills}><b>{dollars(askedCents)}</b>asked for</Figure>
+      <Figure href="/orders" title="Open repairs" value={open} isUrgent>{startToday} start today</Figure>
+      <Figure href="/invoices" title="Bills to decide" value={bills}>{dollars(askedCents)} asked</Figure>
+      <Figure href="/invoices?show=year" title="Held back this year" value={dollars(Math.round(yearHeldCents / 100) * 100)}>{Math.round(yearShare * 100)}% of the bills</Figure>
     </div>
   );
 }
 
-type FigureProps = { href: string; title: string; value: ReactNode; isMain?: true; children: ReactNode };
+type FigureProps = { href: string; title: string; value: ReactNode; isUrgent?: true; children: ReactNode };
 
-function Figure({ href, title, value, isMain, children }: FigureProps) {
+function Figure({ href, title, value, isUrgent, children }: FigureProps) {
   return (
-    <Link className="figure" href={href} data-main={isMain}>
+    <Link className="figure" href={href}>
       <h2>{title}</h2>
       <strong>{value}</strong>
-      <p>{children}</p>
+      <span data-urgent={isUrgent}>{children}</span>
     </Link>
   );
 }

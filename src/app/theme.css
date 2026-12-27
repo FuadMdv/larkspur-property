@@ -3,20 +3,20 @@
 @font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
 :root {
-  --ground: #eff1f6;        /* the window */
+  --ground: #f3f3f3;        /* the window */
   --paper: #ffffff;
-  --soft: #f7f8fa;
-  --line: #eaecf0;
-  --line-strong: #dcdfe5;
+  --soft: #f7f7f7;
+  --line: #ececec;
+  --line-strong: #e0e0e0;
 
-  --ink: #17191e;
-  --ink-2: #474c57;
-  --ink-3: #5c626f;
-  --context: #cfd4dc;       /* marks that are only there to compare with */
+  --ink: #1c1c1e;
+  --ink-2: #4a4a4d;
+  --ink-3: #68686c;
+  --context: #d2d2d4;       /* marks that are only there to compare with */
 
-  --accent: #2348e8;        /* the brand, buttons, and what the check found */
-  --accent-deep: #1c3cc9;
-  --held: #a9bbff;           /* the part of a bill we do not pay, in the bars */
+  --accent: #2a72c8;        /* what we pay, and what the check found */
+  --accent-deep: #1f5da8;
+  --held: #eaa869;           /* the part of a bill we do not pay, in charts */
   --saved: #0a743c;         /* money we did not pay, as text */
   --saved-bright: #1dbf73;  /* the same in charts */
   --red: #c92424;           /* late, over the budget or failed. Nothing else */
@@ -42,11 +42,11 @@ svg.lucide { width: 18px; height: 18px; flex: none; stroke-width: 1.75; }
 .found { color: var(--accent-deep); }
 .quiet { color: var(--ink-3); }
 
-.button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--paper); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 22px; background: var(--paper); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .button:hover:not(:disabled) { background: var(--soft); }
 .button:disabled { opacity: 0.6; cursor: default; }
-.button-main { border-color: transparent; background: var(--accent); color: #fff; }
-.button-main:hover:not(:disabled) { background: var(--accent-deep); }
+.button-main { border-color: transparent; background: var(--ink); color: #fff; }
+.button-main:hover:not(:disabled) { background: #38383b; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

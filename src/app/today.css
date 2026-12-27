@@ -1,75 +1,80 @@
-/* The home screen: three figures, the bills of the year with the bill to check beside them, and what must start today. */
+/* The home screen: figures on the window, the bills of the year, and under them the repairs and the bill to check. */
 
-.today { display: grid; grid-template: auto auto minmax(300px, 1fr) auto / minmax(0, 1fr) 356px; gap: 16px; min-height: 100%; }
-.today-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 4px; }
-.today-head h1 { font-size: 32px; font-weight: 550; line-height: 1.15; letter-spacing: -0.035em; }
-.today-head p { margin-top: 2px; color: var(--ink-3); }
+.today { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-content: start; gap: 18px; max-width: 1480px; margin-inline: auto; }
+.today-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.today-head h1 { font-size: 36px; font-weight: 400; line-height: 1.15; letter-spacing: -0.035em; }
+.today-head p { margin-top: 4px; color: var(--ink-3); }
 
-.tile { min-width: 0; padding: 18px 22px 20px; border-radius: 18px; background: var(--paper); }
-.tile > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 32px; }
-.tile > header h2 { font-size: 18px; }
+.tile { min-width: 0; border: 1px solid var(--line-strong); border-radius: 20px; background: var(--paper); }
+.tile > header { display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 16px; border-bottom: 1px solid var(--line); }
+.tile > header h2 { flex: 1; font-size: 18px; font-weight: 450; line-height: 1.25; }
+.tile-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 1px solid var(--line-strong); border-radius: 11px; }
+.tile-icon[data-main] { border-color: transparent; background: var(--accent); color: #fff; }
+.round { display: grid; place-items: center; width: 38px; height: 38px; margin-right: -4px; border: 1px solid var(--line-strong); border-radius: 50%; }
+.round:hover { background: var(--soft); }
 
 /* ---------- Three figures ---------- */
 
-.today-figures { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.figure { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 6px 18px; padding: 16px 22px 18px; border-radius: 18px; background: var(--paper); text-decoration: none; }
-.figure h2 { grid-column: 1 / -1; font-size: 16px; font-weight: 400; color: var(--ink-2); }
-.figure strong { font-size: 44px; font-weight: 550; line-height: 1; letter-spacing: -0.05em; }
-.figure p { justify-self: end; font-size: 15px; line-height: 1.3; text-align: right; color: var(--ink-3); }
-.figure p b { display: block; color: var(--ink); }
-.figure:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
-.figure[data-main] { background: var(--accent); color: #fff; }
-.figure[data-main] :is(h2, p) { color: #dfe6ff; }
-.figure[data-main] p b { color: #fff; }
+.today-figures { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.figure { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; text-decoration: none; }
+.figure h2 { flex: 1 0 100%; font-size: 16px; font-weight: 400; color: var(--ink-3); }
+.figure strong { font-size: 44px; font-weight: 400; line-height: 1.2; letter-spacing: -0.045em; }
+.figure span { padding: 3px 12px; border-radius: 14px; background: #e7e7e7; font-size: 15px; white-space: nowrap; }
+.figure span[data-urgent] { color: var(--red); }
+.figure:hover h2 { color: var(--ink); }
 
 /* ---------- The bills of the year ---------- */
 
-.months { display: flex; flex-direction: column; }
-.months header ul { display: flex; gap: 18px; color: var(--ink-3); }
-.months header li { display: flex; align-items: center; gap: 8px; }
-.months header li::before { content: ""; width: 10px; height: 10px; border-radius: 5px; background: var(--accent); }
-.months header li[data-held]::before { background: var(--held); }
-/* The highest step stands below the header, so the names of the month above a column have room. */
-.month-plot { position: relative; flex: 1; min-height: 190px; margin: 26px 0 30px 48px; }
-.month-step { position: absolute; right: 0; left: -48px; height: 0; font-size: 14px; line-height: 0; color: var(--ink-3); }
-.month-step::after { content: ""; position: absolute; right: 0; left: 48px; border-top: 1px solid var(--line); }
-.month-columns { position: absolute; inset: 0; display: flex; }
-.month-columns button { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; min-width: 0; padding: 0 9px; border: 0; background: none; }
-/* The name hangs below the plot, so a column is measured against the plot alone. */
-.month-columns small { position: absolute; top: 100%; right: 0; left: 0; padding-top: 9px; line-height: 21px; text-align: center; }
-.month-columns [aria-pressed="true"] small { color: var(--ink); font-weight: 500; }
-.month-column { position: relative; display: flex; flex-direction: column; gap: 3px; }
-.month-column i { flex-basis: 0; border-radius: 7px; background: #dfe3ea; transition: background 0.15s; }
-.month-column [data-held] { background: #eff1f5; }
-.month-columns [aria-pressed="true"] .month-column i { background: var(--accent); }
-.month-columns [aria-pressed="true"] .month-column [data-held] { background: var(--held); }
-.month-tip { position: absolute; z-index: 1; bottom: calc(100% + 8px); left: 50%; padding: 7px 12px; border-radius: 10px; background: var(--ink); font-size: 14px; line-height: 1.35; color: #c9cdd6; text-align: left; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
-.month-tip b { display: block; font-size: 16px; color: #fff; }
-.month-columns button:nth-child(n + 11) .month-tip { right: 0; left: auto; transform: none; }
-.month-columns button:first-child .month-tip { left: 0; transform: none; }
+.overview { grid-column: 1 / -1; }
+.overview header ul { display: flex; gap: 20px; color: var(--ink-3); }
+.overview header li { display: flex; align-items: center; gap: 8px; }
+.overview header li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.overview header [data-line="paid"]::before { background: var(--accent); }
+.overview header [data-line="held"]::before { border-radius: 3px; background: var(--held); }
+.overview dl { display: flex; gap: 48px; padding: 14px 20px 0; }
+.overview dt { font-size: 15px; color: var(--ink-3); }
+.overview dd { min-width: 128px; font-size: 30px; line-height: 1.25; letter-spacing: -0.035em; }
+.overview-plot { position: relative; height: 168px; margin-bottom: 42px; }
+.overview-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.overview .band { fill: #ededed; }
+.overview .band[data-picked] { fill: var(--held); }
+.overview .line { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.overview .line[data-line="paid"] { stroke: var(--accent); }
+/* A month is a full column to point at, with its name under the plot. */
+.overview-plot button { position: relative; float: left; width: calc(100% / 12); height: calc(100% + 34px); padding: calc(168px + 8px) 0 0; border: 0; background: none; font-size: 15px; line-height: 24px; color: var(--ink-3); }
+.overview-plot [aria-pressed="true"] { color: var(--ink); font-weight: 500; }
+.overview-plot [aria-pressed="true"]::before { content: ""; position: absolute; top: 0; left: 50%; height: 168px; border-left: 1px dashed #bdbdbd; }
+.overview .dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid var(--paper); border-radius: 50%; background: var(--ink); pointer-events: none; transition: left 150ms, top 150ms; }
+.overview .dot[data-line="paid"] { background: var(--accent); }
 
-/* ---------- What must start today ---------- */
+/* ---------- Open repairs ---------- */
 
-.due { grid-column: 1 / -1; padding-bottom: 10px; }
-.due header a { color: var(--ink-3); text-decoration: none; }
-.due header a:hover { color: var(--ink); }
-.due table { width: 100%; border-collapse: collapse; text-align: left; }
-.due :is(th, td) { padding: 0 20px 0 0; white-space: nowrap; }
-.due th { height: 34px; font-size: 14px; font-weight: 400; color: var(--ink-3); }
-.due :is(th, td):nth-child(2) { width: 40%; white-space: normal; }
-.due td { height: 44px; border-top: 1px solid var(--line); color: var(--ink-2); }
-.due td:first-child a { color: var(--ink); font-weight: 500; text-decoration: none; }
-.due td:first-child a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.due td.red { color: var(--red); }
-.due :is(th, td):last-child { padding: 0; text-align: right; }
+.repairs { padding-bottom: 8px; }
+.repairs h3 { padding: 4px 20px 6px; color: var(--ink-3); font-weight: 400; }
+.trades { display: flex; gap: 4px; padding: 16px 20px 12px; }
+.trades li { flex-basis: 0; min-width: 0; }
+.trades a { display: flex; align-items: flex-end; height: 72px; padding: 8px 12px; border-radius: 12px; background: #e4e4e4; font-size: 22px; line-height: 1; text-decoration: none; }
+.trades a:hover { opacity: 0.88; }
+.trades b { font-weight: 450; }
+.trades li:nth-child(1) a { background: var(--accent); color: #fff; }
+.trades li:nth-child(2) a { background: #a9cbee; }
+.trades li:nth-child(3) a { background: var(--held); }
+.trades li:nth-child(4) a { background: #b7b7ba; }
+.trades small { display: block; padding: 6px 2px 0; line-height: 1.25; }
+.due li { display: grid; grid-template-columns: 136px minmax(0, 1fr) auto; gap: 14px; margin: 0 20px; padding: 10px 0; border-top: 1px solid var(--line); }
+.due a { font-weight: 500; text-decoration: none; }
+.due a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.due span { color: var(--ink-2); }
+.due b { font-weight: 400; white-space: nowrap; }
 
 /* ---------- The bill to check ---------- */
 
 .bills { display: flex; flex-direction: column; }
 .bills nav { display: flex; align-items: center; gap: 2px; margin-right: -8px; white-space: nowrap; color: var(--ink-3); }
-.bills nav button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 9px; background: none; color: var(--ink); }
+.bills nav button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--ink); }
 .bills nav button:hover { background: var(--soft); }
-.bills h2 { display: flex; align-items: center; gap: 8px; line-height: 1.25; }
+.bills > p { padding: 18px 20px; }
+.bill { padding: 0 20px 18px; }
 .bill-foot :is(strong, span) { white-space: nowrap; }
 .bill { display: flex; flex: 1; flex-direction: column; }
 .bill .bill-foot { margin-top: auto; }
@@ -97,25 +102,25 @@
 .bill-foot strong { font-size: 30px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; }
 
 @media (max-width: 1240px) {
-  .today { grid-template: none / minmax(0, 1fr); }
-  .month-plot { min-height: 240px; }
+  .today { grid-template-columns: minmax(0, 1fr); }
+  .figure strong { font-size: 38px; }
 }
+
 @media (max-width: 860px) {
+  .today { gap: 14px; }
   .today-head { flex-direction: column; align-items: stretch; gap: 16px; }
-  .today-head h1 { font-size: 28px; }
-  .today-figures { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .tile { padding-inline: 18px; }
-  .months > header { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .month-plot { margin-left: 38px; }
-  .month-step { left: -38px; }
-  .month-step::after { left: 38px; }
-  .month-columns button { padding: 0 3px; }
-  .month-columns button:nth-child(even) small { visibility: hidden; }
-  .due thead { display: none; }
-  .due tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 11px 0; border-top: 1px solid var(--line); }
-  .due td { height: auto; padding: 0; border: 0; white-space: normal; }
-  .due td:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
-  .due td:nth-child(3) { display: none; }
-  .due td:nth-child(4) { display: none; }
-  .due td:nth-child(5) { grid-area: 1 / 2; }
+  .today-head h1 { font-size: 30px; }
+  .today-figures { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .figure h2 { flex: 1; }
+  .figure strong { order: 1; font-size: 30px; }
+  .figure span { order: 2; }
+  .overview header ul { display: none; }
+  .overview dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+  .overview dd { font-size: 25px; }
+  .overview-plot { margin-top: 12px; }
+  .overview-plot button { font-size: 14px; }
+  .overview-plot button:nth-of-type(odd) { font-size: 0; }
+  .trades small { display: none; }
+  .due li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+  .due span { grid-row: 2; grid-column: 1 / -1; }
 }

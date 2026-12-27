@@ -1,3 +1,4 @@
+import { TRADES, type Trade } from "../catalog";
 import { dayOf, now } from "../clock";
 import type { MonthTotal } from "../types";
 import type { InvoiceRow, OrderRow } from "./manager";
@@ -34,12 +35,30 @@ const mustStartToday = ({ startedAt, dueAt }: OrderRow) => !startedAt && dayOf(d
 /** Repairs whose time to start runs out today or has run out already, the nearest deadline first. */
 export const dueToday = (open: OrderRow[]) => open.filter(mustStartToday);
 
-/** `next` is the repair whose time runs out first. */
-export type DeskFigures = { open: number; next: OrderRow | null; bills: number; askedCents: number };
+export type DeskFigures = { open: number; startToday: number; bills: number; askedCents: number; yearHeldCents: number; yearShare: number };
 
-export const deskFigures = (open: OrderRow[], bills: InvoiceRow[]): DeskFigures => ({
-  open: open.length,
-  next: dueToday(open)[0] ?? null,
-  bills: bills.length,
-  askedCents: bills.reduce((sum, { check }) => sum + check.invoicedCents, 0),
-});
+export const deskFigures = (open: OrderRow[], bills: InvoiceRow[], months: MonthTotal[]): DeskFigures => {
+  const held = months.reduce((sum, { heldCents }) => sum + heldCents, 0);
+  const billed = months.reduce((sum, { billedCents }) => sum + billedCents, 0);
+  return {
+    open: open.length,
+    startToday: dueToday(open).length,
+    bills: bills.length,
+    askedCents: bills.reduce((sum, { check }) => sum + check.invoicedCents, 0),
+    yearHeldCents: held,
+    yearShare: held / billed,
+  };
+};
+
+export type TradeShare = { trade: Trade | null; name: string; count: number };
+const NAMED_TRADES = 3;
+
+/** Open repairs by the kind of work, the largest group first. The small groups at the end count as one. */
+export function openByTrade(open: OrderRow[]): TradeShare[] {
+  const shares = (Object.keys(TRADES) as Trade[])
+    .map((trade): TradeShare => ({ trade, name: TRADES[trade], count: open.filter((order) => order.trade === trade).length }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count);
+  const rest = shares.slice(NAMED_TRADES).reduce((sum, { count }) => sum + count, 0);
+  return rest ? [...shares.slice(0, NAMED_TRADES), { trade: null, name: "Other work", count: rest }] : shares;
+}

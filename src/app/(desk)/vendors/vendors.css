@@ -7,7 +7,7 @@
 .trade h2 { padding: 0 12px; color: var(--ink-3); font-size: 16px; font-weight: 400; }
 .trade a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 12px; border-radius: 10px; color: var(--ink-3); text-decoration: none; }
 .trade a:hover { background: var(--soft); }
-.trade a[aria-current] { background: #edf1fe; }
+.trade a[aria-current] { background: var(--ground); }
 .trade span:last-child { white-space: nowrap; }
 .trade .trade-first { display: block; margin: 8px 0 6px; padding: 8px 12px 10px; color: var(--ink); }
 .trade-first b { display: block; font-size: 18px; font-weight: 500; }

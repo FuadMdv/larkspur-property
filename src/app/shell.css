@@ -1,22 +1,21 @@
 /* The manager's frame: the menu on the left, on a phone a tab bar with the rest behind "More". */
 
-.app { display: grid; grid-template-columns: 228px minmax(0, 1fr); height: 100dvh; }
-.side { display: flex; flex-direction: column; padding: 22px 0 18px 14px; overflow-y: auto; }
-.main { padding: 24px 24px 20px; overflow-y: auto; }
+.app { display: grid; grid-template-columns: 244px minmax(0, 1fr); height: 100dvh; }
+.side { display: flex; flex-direction: column; padding: 22px 14px 18px; border-right: 1px solid var(--line-strong); overflow-y: auto; }
+.main { padding: 24px 28px; overflow-y: auto; }
 
 .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 8px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; }
-.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: #fff; }
 
 .menu { display: grid; gap: 2px; padding-top: 20px; }
 .menu h2 { padding: 0 12px 6px; font-size: 14px; font-weight: 400; color: var(--ink-3); }
-.menu a { display: flex; align-items: center; gap: 12px; height: 41px; padding: 0 12px; border: 1px solid transparent; border-radius: 11px; color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: background-color 150ms; }
-.menu a:hover { background: #e9ebef; }
-.menu a[aria-current="page"] { border-color: var(--line-strong); background: var(--paper); color: var(--ink); font-weight: 500; }
-.menu a[aria-current="page"] svg { color: var(--accent); }
-.menu a > span { margin-left: auto; font-size: 15px; font-weight: 400; color: var(--ink-3); }
+.menu a { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 13px; border-radius: 21px; color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: background-color 150ms; }
+.menu a:hover { background: #e9e9e9; }
+.menu a[aria-current="page"] { background: var(--ink); color: #fff; }
+.menu a > span { min-width: 34px; margin: 0 -5px 0 auto; padding: 3px 9px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--paper); font-size: 14px; line-height: 1.3; text-align: center; color: var(--ink-2); }
 
 .person { display: flex; align-items: center; gap: 11px; margin-top: auto; padding: 18px 8px 0; line-height: 1.3; }
-.person > i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; background: #e0e3e9; font-size: 14px; font-weight: 500; }
+.person > i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; background: #e2e2e2; font-size: 14px; font-weight: 500; }
 .person b, .person small { display: block; }
 
 .tabs { display: none; }

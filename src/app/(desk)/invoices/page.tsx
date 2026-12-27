@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InvoiceCheck } from "@/components/InvoiceCheck";
-import { BillsByMonth } from "@/components/today/BillsByMonth";
+import { BillsOverview } from "@/components/today/BillsOverview";
 import { PageHead } from "@/components/ui";
 import { dollars } from "@/lib/money";
 import { requirePage } from "@/lib/session";
@@ -58,7 +58,7 @@ function Year({ months }: { months: MonthTotal[] }) {
   return (
     <>
       <PageHead title="Invoices"><InvoiceTabs current="year" /></PageHead>
-      <div className="invoice-year"><BillsByMonth months={months} /></div>
+      <div className="invoice-year"><BillsOverview months={months} /></div>
     </>
   );
 }

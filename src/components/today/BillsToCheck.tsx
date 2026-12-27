@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileCheck2 } from "lucide-react";
 import { useState } from "react";
 import type { InvoiceRow } from "@/lib/views/manager";
 import { BillCheck } from "./BillCheck";
@@ -21,7 +21,8 @@ export function BillsToCheck({ bills }: { bills: InvoiceRow[] }) {
   return (
     <section className="tile bills">
       <header>
-        <h2 role="status">{lastDecision ? <><CircleCheck />{lastDecision}</> : "Bill to check"}</h2>
+        <i className="tile-icon" data-main><FileCheck2 /></i>
+        <h2 role="status">{lastDecision ?? "Bill to check"}</h2>
         {bills.length > 1 && (
           <nav aria-label="Other bills">
             <button aria-label="Previous bill" onClick={() => turn(-1)}><ChevronLeft /></button>
