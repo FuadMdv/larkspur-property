@@ -157,18 +157,6 @@
 .warranty h2 { font-size: 18px; }
 .warranty > p strong { margin-right: 8px; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
 
-/* ---------- Vendors ---------- */
-
-.vendors { padding: 4px 0 6px; }
-.vendors td:first-child a { font-weight: 500; text-decoration: none; }
-.vendors td:first-child a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.vendors td small { display: block; }
-.vendors .vendor-speed { width: 36%; }
-.vendor-speed div { display: flex; align-items: center; gap: 12px; padding-right: 104px; }
-.vendor-speed i { flex: none; height: 26px; border-radius: 7px; background: #dfe3ea; }
-.vendor-speed b { white-space: nowrap; }
-.vendors tbody tr:first-child .vendor-speed i { background: var(--accent); }
-
 /* ---------- Owners: their buildings, each with its budget ---------- */
 
 .owners { display: grid; gap: 14px; }
@@ -223,11 +211,6 @@
   .cost-plot strong { font-size: 18px; }
   .repair-cost li { overflow-wrap: anywhere; font-size: 14px; }
 
-  .vendors :is(th, td) { padding-inline: 0 12px; }
-  .vendors tr > :first-child { padding-left: 16px; }
-  .vendors .vendor-speed { width: auto; }
-  .vendors .vendor-speed i { display: none; }
-  .vendors .vendor-speed div { padding: 0; }
 
   /* On a phone the calendar becomes a list of its last days. */
   .calendar-week, .calendar [data-empty] { display: none; }

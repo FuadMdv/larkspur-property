@@ -1,43 +1,91 @@
+import { ArrowRight, Droplets, Flame, Hammer, KeyRound, Refrigerator, Zap, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { PageHead } from "@/components/ui";
-import { TRADES } from "@/lib/catalog";
-import { formatDate, formatSpan } from "@/lib/clock";
+import { TRADES, type Trade } from "@/lib/catalog";
+import { dayOf, daysBetween, formatDate, formatSpan, now } from "@/lib/clock";
 import { dollars } from "@/lib/money";
 import { requirePage } from "@/lib/session";
 import { listVendors, type VendorRow } from "@/lib/views/manager";
+import "./vendors.css";
 
-const byAverage = (a: VendorRow, b: VendorRow) => (a.averageResponseHours ?? Infinity) - (b.averageResponseHours ?? Infinity);
+const TRADE_ICON: Record<Trade, LucideIcon> = { plumbing: Droplets, heating: Flame, electrical: Zap, appliance: Refrigerator, locks: KeyRound, general: Hammer };
 
-/** Answers: who comes quickly, and can they be sent at all? */
-export default async function VendorsPage() {
-  await requirePage("manager", "/vendors");
-  const vendors = (await listVendors()).sort(byAverage);
-  const slowest = Math.max(...vendors.map((vendor) => vendor.averageResponseHours ?? 0));
+const mayGo = ({ insurance }: VendorRow) => insurance !== "ended";
+/** Who may be sent comes first, and among them the quickest. */
+const byChoice = (a: VendorRow, b: VendorRow) =>
+  Number(mayGo(b)) - Number(mayGo(a)) || (a.averageResponseHours ?? Infinity) - (b.averageResponseHours ?? Infinity);
+const speedOf = ({ averageResponseHours: hours }: VendorRow) => (hours === null ? "No jobs yet" : formatSpan(hours));
+
+/** Answers: who do we send for each kind of work, and who cannot go at all? */
+export default async function VendorsPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  const { id } = await searchParams;
+  await requirePage("manager", "/vendors", { id });
+  const vendors = (await listVendors()).sort(byChoice);
+  const barred = vendors.filter((vendor) => !mayGo(vendor));
+  const chosen = vendors.find((vendor) => vendor.id === id) ?? barred[0] ?? vendors[0];
+  const trades = (Object.keys(TRADES) as Trade[]).filter((trade) => vendors.some((vendor) => vendor.trades.includes(trade)));
 
   return (
     <>
-      <PageHead title="Vendors" note="The quickest first, from the report to the start of work." />
-      <section className="card vendors">
-        <table className="table">
-          <thead><tr><th>Vendor</th><th className="vendor-speed">Time to start</th><th className="wide-only">Open jobs</th><th className="wide-only">Held back</th><th>Insured until</th></tr></thead>
-          <tbody>{vendors.map((vendor) => <VendorRowView key={vendor.id} vendor={vendor} slowest={slowest} />)}</tbody>
-        </table>
-      </section>
+      <PageHead title={headline(barred)} note="Who to send first, by the time from the report to the start of work." />
+      <div className="crew">
+        <ul>
+          {trades.map((trade) => (
+            <li key={trade}><TradeCard trade={trade} vendors={vendors.filter((vendor) => vendor.trades.includes(trade))} chosen={chosen} /></li>
+          ))}
+        </ul>
+        <VendorCard vendor={chosen} />
+      </div>
     </>
   );
 }
 
-function VendorRowView({ vendor, slowest }: { vendor: VendorRow; slowest: number }) {
-  const { name, trades, averageResponseHours: average, openJobs, lateJobs, questionedCents, insurance, insuredUntil } = vendor;
+function headline(barred: VendorRow[]) {
+  if (barred.length === 0) return "Every vendor can be sent";
+  return barred.length === 1 ? `${barred[0].name} cannot be sent` : `${barred.length} vendors cannot be sent`;
+}
+
+/** The first choice for one trade large, the others under it. */
+function TradeCard({ trade, vendors: [first, ...others], chosen }: { trade: Trade; vendors: VendorRow[]; chosen: VendorRow }) {
+  const Icon = TRADE_ICON[trade];
+  const link = (vendor: VendorRow) => ({ href: `/vendors?id=${vendor.id}`, scroll: false, "aria-current": vendor === chosen || undefined });
   return (
-    <tr>
-      <td><Link href={`/orders?show=done&q=${encodeURIComponent(name)}`}>{name}</Link><small>{trades.map((trade) => TRADES[trade]).join(", ")}</small></td>
-      <td className="vendor-speed">
-        {average === null ? <span className="quiet">No jobs yet</span> : <div><i style={{ width: `${(average / slowest) * 100}%` }} /><b>{formatSpan(average)}</b></div>}
-      </td>
-      <td className="wide-only">{openJobs || <span className="quiet">None</span>}{lateJobs > 0 && <span className="red">, {lateJobs} late</span>}</td>
-      <td className="wide-only">{questionedCents > 0 ? dollars(questionedCents) : <span className="quiet">None</span>}</td>
-      <td className={insurance === "ended" ? "red" : undefined}>{insurance === "ended" && "Ended "}{formatDate(insuredUntil)}</td>
-    </tr>
+    <section className="card trade">
+      <h2><Icon /> {TRADES[trade]}</h2>
+      <Link className="trade-first" {...link(first)}>
+        <b>{first.name}</b>
+        <strong>{speedOf(first)}</strong>
+      </Link>
+      {others.map((vendor) => (
+        <Link key={vendor.id} {...link(vendor)}>
+          <span>{vendor.name}</span>
+          <span className={mayGo(vendor) ? undefined : "red"}>{mayGo(vendor) ? speedOf(vendor) : "Not insured"}</span>
+        </Link>
+      ))}
+    </section>
+  );
+}
+
+function VendorCard({ vendor }: { vendor: VendorRow }) {
+  const { name, trades, buildings, openJobs, lateJobs, jobsThisMonth, questionedCents, insuredUntil, insurance } = vendor;
+  const daysLeft = daysBetween(dayOf(now()), insuredUntil);
+  return (
+    <aside className="card crew-vendor">
+      <h2>{name}</h2>
+      <p>{trades.map((trade) => TRADES[trade]).join(", ")}, {buildings} {buildings === 1 ? "building" : "buildings"}</p>
+      <strong>{speedOf(vendor)}</strong>
+      <p>from the report to the start, on average</p>
+      <dl className="facts">
+        <div className={insurance === "ended" ? "red" : undefined}>
+          <dt>Insurance</dt>
+          <dd>{insurance === "ended" ? `ended ${formatDate(insuredUntil)}` : `until ${formatDate(insuredUntil)}`}{insurance === "ends soon" && `, ${daysLeft} days left`}</dd>
+        </div>
+        <div><dt>Open jobs</dt><dd>{openJobs || "none"}</dd></div>
+        <div><dt>This month</dt><dd>{jobsThisMonth || "none"} finished</dd></div>
+        <div><dt>Began late</dt><dd>{lateJobs ? `${lateJobs} ${lateJobs === 1 ? "job" : "jobs"}` : "never"}</dd></div>
+        <div><dt>Held back</dt><dd>{questionedCents > 0 ? dollars(questionedCents) : "nothing"}</dd></div>
+      </dl>
+      <Link className="button" href={`/orders?show=done&q=${encodeURIComponent(name)}`}>See the finished jobs <ArrowRight /></Link>
+    </aside>
   );
 }
