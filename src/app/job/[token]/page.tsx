@@ -1,6 +1,6 @@
-import Image from "next/image";
+import { Wrench } from "lucide-react";
 import { PublicPage } from "@/components/PublicPage";
-import { Facts } from "@/components/ui";
+import { Facts, PageHead, Tile } from "@/components/ui";
 import { VendorStep } from "@/components/VendorStep";
 import { formatWindow } from "@/lib/clock";
 import { DeskError } from "@/lib/errors";
@@ -24,23 +24,22 @@ export default async function VendorJobPage({ params }: { params: Promise<{ toke
   if (!job) return <PublicPage who="Vendor link"><h1>{refusal}</h1></PublicPage>;
 
   return (
-    <PublicPage who={job.vendorName} credit={job.photo?.includes("unsplash") ? "Photo: Unsplash" : undefined}>
-      <div className="job">
-        <div>
-          <p className="quiet">Job {job.orderId}</p>
-          <h1>{job.summary}</h1>
-          {job.photo && <Image className="photo" src={job.photo} alt={job.summary} width={900} height={560} unoptimized />}
-          <blockquote>{job.message}</blockquote>
-          <Facts facts={[
-            ["Where", `${job.place}, ${job.address}`],
-            ["Room", job.location ?? "Ask the tenant"],
-            ["Tenant", job.tenantName],
-            ["Entry", job.mayEnter ? "You may enter if nobody is home" : "Call first"],
-            ["Pets", job.pets ?? "None named"],
-            ["Start by", `${job.startBy}, ${job.urgency.toLowerCase()}`],
-            ["Visit", job.visit ? formatWindow(job.visit.from, job.visit.to) : "Not booked"],
-          ]} />
-        </div>
+    <PublicPage who={job.vendorName}>
+      <PageHead title={job.summary} note={`${job.place}, start by ${job.startBy}`} />
+      <div className="tiles job">
+        <Tile icon={Wrench} title={`Job ${job.orderId}`} side={<small>{job.urgency}</small>}>
+          <div className="tile-body">
+            <blockquote>{job.message}</blockquote>
+            <Facts facts={[
+              ["Where", `${job.place}, ${job.address}`],
+              ["Room", job.location ?? "Ask the tenant"],
+              ["Tenant", job.tenantName],
+              ["Entry", job.mayEnter ? "You may enter if nobody is home" : "Call first"],
+              ["Pets", job.pets ?? "None named"],
+                ["Visit", job.visit ? formatWindow(job.visit.from, job.visit.to) : "Not booked"],
+            ]} />
+          </div>
+        </Tile>
         <VendorStep token={token} job={job} />
       </div>
     </PublicPage>

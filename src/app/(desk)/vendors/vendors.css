@@ -1,31 +1,36 @@
-/* Vendors: a card for each trade with the first choice on it, and one vendor written out beside them. */
+/* Vendors: a bar for everyone's hours to the start of work, and one vendor written out beside them. */
 
-.crew { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
-.crew > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.crew { grid-template-columns: minmax(0, 1fr) 372px; }
 
-.trade { height: 100%; min-height: 218px; padding: 20px 12px 12px; }
-.trade h2 { padding: 0 12px; color: var(--ink-3); font-size: 16px; font-weight: 400; }
-.trade a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 12px; border-radius: 10px; color: var(--ink-3); text-decoration: none; }
-.trade a:hover { background: var(--soft); }
-.trade a[aria-current] { background: var(--ground); }
-.trade span:last-child { white-space: nowrap; }
-.trade .trade-first { display: block; margin: 8px 0 6px; padding: 8px 12px 10px; color: var(--ink); }
-.trade-first b { display: block; font-size: 18px; font-weight: 500; }
-.trade-first strong { display: block; margin-top: 2px; font-size: 34px; font-weight: 500; line-height: 1.15; letter-spacing: -0.045em; }
+.speeds { padding: 0 20px 8px; }
+.speeds li { display: grid; grid-template-columns: 158px minmax(0, 1fr); gap: 16px; padding: 14px 0; }
+.speeds li + li { border-top: 1px solid var(--line); }
+.speeds h3 { display: flex; align-items: center; gap: 10px; height: 36px; font-size: 16px; font-weight: 400; white-space: nowrap; }
+.speeds h3 svg { color: var(--ink-3); }
+.speeds a { display: grid; grid-template-columns: 1fr auto; position: relative; align-items: center; height: 36px; padding: 0 12px; border-radius: 10px; background: var(--soft); text-decoration: none; overflow: hidden; }
+.speeds a + a { margin-top: 6px; }
+.speeds a > * { position: relative; white-space: nowrap; }
+.speeds i { position: absolute; inset: 0 auto 0 0; border-radius: 10px; background: #e0e0e1; transition: width 300ms; }
+.speeds [data-first] i { background: #a9cbee; }
+.speeds [data-out] { color: var(--red); }
+.speeds [data-out] i { background: #ebebeb; }
+.speeds a > span, .speeds b { z-index: 1; }
+.speeds b { font-weight: 500; }
+.speeds a:hover { background: var(--line); }
+.speeds a[aria-current] { outline: 2px solid var(--ink); outline-offset: -2px; }
 
-.crew-vendor { position: sticky; top: 22px; display: flex; flex-direction: column; padding: 24px; }
-.crew-vendor h2 { font-size: 22px; letter-spacing: -0.025em; }
-.crew-vendor p { color: var(--ink-3); }
-.crew-vendor > strong { margin-top: 26px; font-size: 42px; font-weight: 500; line-height: 1.1; letter-spacing: -0.05em; }
-.crew-vendor .facts { margin: 22px 0 20px; }
+.crew-vendor > :not(header) { margin-inline: 20px; }
+.crew-vendor > p { color: var(--ink-3); }
+.crew-vendor > header + p { margin-top: 16px; }
+.crew-vendor > strong { display: block; margin-top: 18px; font-size: 44px; font-weight: 400; line-height: 1.2; letter-spacing: -0.045em; }
+.crew-vendor .facts { margin-block: 18px 16px; }
 .crew-vendor .facts > div { padding: 11px 0; border-top: 1px solid var(--line); }
 .crew-vendor .facts .red dt { color: inherit; }
+.crew-vendor > .button { display: flex; margin-bottom: 20px; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .crew { grid-template-columns: minmax(0, 1fr); }
-  .crew-vendor { position: static; order: -1; }
 }
 @media (max-width: 860px) {
-  .crew > ul { grid-template-columns: minmax(0, 1fr); }
-  .trade { min-height: 0; }
+  .speeds li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }

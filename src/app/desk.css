@@ -7,14 +7,15 @@
 .more-rows { margin-top: 16px; }
 
 /* Every card has the width of one column; the booked visits take two. */
-.board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-.board-column { padding: 14px 10px 10px; border-radius: 16px; background: #e9e9e9; }
-.board-column h2 { padding: 0 6px 12px; font-size: 16px; white-space: nowrap; }
-.board-column h2 span { margin-left: 4px; font-weight: 400; color: var(--ink-3); }
-.board-column > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.board-column[data-wide] > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.order-card { display: block; padding: 13px 14px; border-radius: 12px; background: var(--paper); line-height: 1.35; text-decoration: none; transition: box-shadow 150ms, transform 150ms; }
-.order-card:hover { box-shadow: 0 6px 18px rgb(23 25 30 / 0.1); transform: translateY(-2px); }
+.board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.board-column li { border-top: 1px solid var(--line); }
+.board-column li:first-child { border-top: 0; }
+.board-column h2 { white-space: nowrap; }
+.board-column[data-wide] ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.board-column[data-wide] li:nth-child(2) { border-top: 0; }
+.board-column[data-wide] li:nth-child(even) { border-left: 1px solid var(--line); }
+.order-card { display: block; height: 100%; padding: 14px 18px 15px; line-height: 1.35; text-decoration: none; transition: background-color 150ms; }
+.order-card:hover { background: var(--soft); }
 .order-card > * { display: block; }
 .order-card p { margin-top: 2px; color: var(--ink-2); }
 .order-card small { margin-top: 5px; }
@@ -32,14 +33,16 @@
 
 /* ---------- One order: its clock on top, the message and the vendor under it ---------- */
 
-.order-clock { padding: 26px 32px 22px; }
+.order-clock > :not(header) { margin-inline: 20px; }
+.order-clock > header + * { margin-top: 16px; }
+.order-clock > details { margin-bottom: 18px; }
 .order-clock ol { margin: 14px 0 0; padding: 0; list-style: none; }
 .order-clock ol li { display: grid; grid-template-columns: 170px 110px minmax(0, 1fr); gap: 12px; padding: 7px 0; }
 .order-clock time::first-letter { text-transform: uppercase; }
 .order-clock time, .order-clock ol span { color: var(--ink-3); }
 .track { margin: 0 0 20px; }
 .track figcaption { font-size: 18px; }
-.track figcaption strong { margin-right: 8px; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; }
+.track figcaption strong { margin-right: 8px; font-size: 44px; font-weight: 400; line-height: 1.1; letter-spacing: -0.045em; }
 .track-names { position: relative; height: 22px; font-size: 14px; color: var(--ink-3); }
 .track-names span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
 .track-names [data-align="start"] { transform: none; }
@@ -72,9 +75,9 @@
   @keyframes run-lane { from { opacity: 0; translate: -24px 0; } }
 }
 
-.order-blocks { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; margin-top: 16px; }
-.order-blocks > section { display: grid; gap: 16px; padding: 24px 32px 26px; }
-.order-blocks h2 { font-size: 18px; }
+.order-blocks { display: grid; grid-template-columns: minmax(0, 1fr) 420px; margin-top: 18px; }
+.order-blocks > .tile { display: grid; gap: 16px; padding-bottom: 20px; }
+.order-blocks > .tile > :not(header) { margin-inline: 20px; }
 .order-reading { display: flex; gap: 28px; align-items: center; }
 .order-reading .facts { flex: 1; }
 .order-vendor > .button { justify-self: start; }
@@ -86,21 +89,21 @@
 
 /* ---------- Invoices: the list, and one bill with the proof of what is wrong ---------- */
 
-.invoices { display: grid; grid-template-columns: 362px minmax(0, 1fr); gap: 16px; align-items: start; }
+.invoices { display: grid; grid-template-columns: 372px minmax(0, 1fr); }
+.invoice-list { padding: 8px; }
 .invoice-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; padding: 10px 14px; border-radius: 14px; text-decoration: none; transition: background-color 150ms; }
-.invoice-list a:hover { background: #e9e9e9; }
-.invoice-list a[aria-current] { background: var(--paper); }
+.invoice-list a:hover { background: var(--soft); }
+.invoice-list a[aria-current] { background: var(--ground); }
 .invoice-list a > :nth-child(even) { text-align: right; }
 .invoice-list small.saved { color: var(--saved); }
 
-.paper { padding: 28px 32px 26px; }
-.paper-head { display: flex; gap: 22px; align-items: center; }
-.paper-head > :first-child { flex: 1; }
-.paper-head h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.03em; }
-.paper-head p { color: var(--ink-3); }
+.paper > :not(header) { margin-inline: 20px; }
+.paper > :last-child { margin-bottom: 20px; }
+.paper-head { display: flex; gap: 22px; align-items: center; margin-top: 16px; }
+.paper-head > :first-child { flex: 1; color: var(--ink-3); }
 .paper-head a { text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .paper-pay { text-align: right; white-space: nowrap; }
-.paper-pay strong { margin-right: 7px; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+.paper-pay strong { margin-right: 7px; font-size: 44px; font-weight: 400; line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
 .paper-pay span { display: block; }
 .paper-clear { margin-top: 22px; color: var(--ink-2); }
 
@@ -116,7 +119,7 @@
 .proof dt { font-size: 14px; color: var(--ink-3); }
 .proof dd { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
 
-.paper-lines { width: 100%; margin-top: 24px; border-collapse: collapse; text-align: left; }
+.paper-lines { width: calc(100% - 40px); margin-top: 24px; border-collapse: collapse; text-align: left; }
 .paper-lines th { padding: 6px 0; font-size: 14px; font-weight: 400; color: var(--ink-3); }
 .paper-lines td { padding: 10px 0; border-top: 1px solid var(--line); }
 .paper-lines td small { display: block; }
@@ -133,26 +136,17 @@
 
 /* ---------- Repeat repairs: what broke, and what it has cost against a new one ---------- */
 
-.repeats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.repeat { padding: 18px 22px; text-decoration: none; }
-.repeat h2 { font-size: 16px; font-weight: 400; }
-.repeat small { color: inherit; opacity: 0.85; }
-.repeat-sum { margin: 10px 0 2px; }
-.repeat-sum strong { margin-right: 8px; font-size: 36px; font-weight: 550; line-height: 1.2; letter-spacing: -0.04em; }
-.repeat[aria-current] { background: var(--accent); color: #fff; }
-.repeat[aria-current] :is(.red, .quiet) { color: #fff; }
-
-.repair-cost { margin-top: 16px; padding: 20px 24px 24px; }
-.repair-cost header p { color: var(--ink-3); }
-.cost-plot { position: relative; display: flex; align-items: flex-end; gap: 24px; height: max(240px, calc(100dvh - 480px)); margin-top: 18px; border-bottom: 1px solid var(--line-strong); }
+.repair-cost > :not(header) { margin-inline: 20px; }
+.repair-cost > header p { color: var(--ink-3); }
+.cost-plot { position: relative; display: flex; align-items: flex-end; gap: 24px; height: max(240px, calc(100dvh - 440px)); margin-top: 24px; border-bottom: 1px solid var(--line-strong); }
 .cost-plot div { position: relative; flex: 1; }
 .cost-plot div::before { content: ""; position: absolute; inset: 0 50% 0 0; border-radius: 12px 12px 0 0; background: #e2e2e2; }
-.cost-plot div[data-over]::before { background: var(--accent); }
-.cost-plot strong { position: absolute; bottom: calc(100% + 4px); font-size: 26px; line-height: 1.2; font-weight: 550; letter-spacing: -0.03em; }
+.cost-plot div[data-over]::before { background: var(--held); }
+.cost-plot strong { position: absolute; bottom: calc(100% + 4px); font-size: 30px; line-height: 1.2; font-weight: 400; letter-spacing: -0.03em; }
 /* The price of a new one: every column above this line is money lost. */
 .cost-plot p { position: absolute; right: 0; left: 0; border-top: 2px dashed var(--ink); }
 .cost-plot p span { position: absolute; left: 0; bottom: 8px; padding: 4px 11px; border-radius: 8px; background: var(--ink); color: #fff; }
-.repair-cost ol { display: flex; gap: 24px; margin: 14px 0 0; padding: 0; list-style: none; }
+.repair-cost ol { display: flex; gap: 24px; margin-block: 14px 0; padding: 0 0 20px; list-style: none; }
 .repair-cost li { flex: 1; min-width: 0; }
 .repair-cost li small { display: block; margin-top: 2px; }
 .repair-cost li a { text-decoration: none; }
@@ -160,12 +154,13 @@
 
 /* ---------- Warranties: the last days on a calendar ---------- */
 
-.warranties { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
-.calendar { padding: 16px 20px 12px; }
+.warranties { display: grid; grid-template-columns: minmax(0, 1fr) 372px; }
+.calendar > :not(header) { margin-inline: 20px; }
+.calendar-week { padding-top: 14px; }
 .calendar-week, .calendar ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .calendar-week { padding-bottom: 8px; font-size: 14px; color: var(--ink-3); }
 .calendar-week span { padding-left: 10px; }
-.calendar ol { margin: 0; padding: 0; list-style: none; }
+.calendar ol { padding: 0 0 8px; margin-block: 0; list-style: none; }
 .calendar li { min-height: 92px; padding: 6px 4px; border-top: 1px solid var(--line); }
 .calendar time { padding-left: 6px; font-size: 14px; color: var(--ink-3); }
 .calendar [data-outside] time { color: #9298a4; }
@@ -175,31 +170,27 @@
 .calendar li a[aria-current] { background: var(--accent); color: #fff; }
 .calendar li a > * { display: block; overflow: hidden; text-overflow: ellipsis; }
 .calendar li a b { padding: 5px 4px; font-size: 14px; font-weight: 500; hyphens: auto; overflow-wrap: anywhere; }
-.warranty { display: grid; gap: 16px; padding: 24px 28px 28px; }
-.warranty h2 { font-size: 18px; }
-.warranty > p strong { margin-right: 8px; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
+.warranty { display: grid; gap: 16px; padding-bottom: 20px; }
+.warranty > :not(header) { margin-inline: 20px; }
+.warranty > p strong { margin-right: 8px; font-size: 44px; font-weight: 400; line-height: 1; letter-spacing: -0.04em; }
 
 /* ---------- Owners: their buildings, each with its budget ---------- */
 
-.owners { display: grid; gap: 14px; }
-.owner { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; padding: 14px 14px 14px 24px; }
-.owner header { display: flex; flex-direction: column; padding-top: 6px; }
-.owner h2 { font-size: 18px; }
-.owner-sum { color: var(--ink-3); }
-.owner-sum strong { margin-right: 7px; font-size: 28px; font-weight: 500; letter-spacing: -0.04em; color: var(--ink); }
-.owner header a { margin-top: auto; padding-bottom: 6px; color: var(--accent-deep); text-decoration: none; }
-.owner header a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.owner header svg { margin-left: 6px; vertical-align: -4px; }
-.owner ul { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 14px; }
-.owner-building { display: grid; gap: 7px; height: 100%; padding: 14px 16px; border-radius: 12px; background: var(--ground); text-decoration: none; transition: background-color 150ms; }
-.owner-building:hover { background: var(--line); }
-.owner-building .bar { height: 6px; }
-.owner-building small.red { color: var(--red); }
+.owners { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.budgets { display: grid; gap: 8px; padding: 16px 20px; }
+.budgets a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--ground); text-decoration: none; overflow: hidden; }
+.budgets a:hover { background: var(--line); }
+.budgets i { position: absolute; inset: 0 auto 0 0; border-radius: 12px; background: #a9cbee; }
+.budgets [data-over] i { background: var(--held); }
+.budgets :is(span, b) { position: relative; white-space: nowrap; }
+.budgets b { font-weight: 400; }
+.owner-ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 20px; border-top: 1px solid var(--line); text-decoration: none; }
+.owner-ask:hover { background: var(--soft); border-radius: 0 0 20px 20px; }
 
 @media (max-width: 1240px) {
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board-column[data-wide] { grid-column: 1 / -1; }
-  .order-blocks, .invoices, .warranties { grid-template-columns: minmax(0, 1fr); }
+  .order-blocks, .invoices, .warranties, .owners { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
   .page-head > .actions > .input { flex: 1 1 140px; }
@@ -209,7 +200,6 @@
   .finished tr > :first-child { padding-left: 14px; }
   .finished td a { white-space: nowrap; }
 
-  .order-clock, .order-blocks > section, .paper, .repair-cost, .warranty { padding: 20px 18px; }
   .order-clock ol li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
   .lanes li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 14px 0; }
   .lane { grid-row: 2; grid-column: 1 / -1; min-height: 58px; }
@@ -223,7 +213,7 @@
   .track-line + .track-names span { display: block; position: static; transform: none; }
   .order-reading { flex-direction: column; align-items: stretch; }
 
-  .invoice-list { display: flex; gap: 6px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; }
+  .invoice-list { display: flex; gap: 6px; overflow-x: auto; }
   .invoice-list li { flex: none; width: 290px; }
   .invoice-list a > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .paper-head { flex-direction: column; align-items: flex-start; gap: 16px; }
@@ -232,7 +222,7 @@
   .paper-lines .num { width: 84px; }
   .paper-decision > * { flex: 1 1 100%; }
 
-  .repair-cost .card-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .repair-cost > header { flex-wrap: wrap; }
   .cost-plot, .repair-cost ol { gap: 8px; }
   .cost-plot p span { right: 0; left: auto; }
   .cost-plot { height: 240px; }
@@ -246,10 +236,12 @@
   .calendar li { min-height: 0; padding: 10px 0; border: 0; }
   .order-reading .cover { width: 100%; }
 
-  .board, .board-column[data-wide] > div { grid-template-columns: minmax(0, 1fr); }
+  .board, .board-column[data-wide] ul { grid-template-columns: minmax(0, 1fr); }
   .board-column[data-empty] { display: none; }
-  .repeats { grid-template-columns: minmax(0, 1fr); }
-  .owner { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
-  .owner ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+  .board-column[data-wide] li:nth-child(n) { border-left: 0; }
+  .board-column[data-wide] li:nth-child(2) { border-top: 1px solid var(--line); }
   .calendar li a { display: flex; align-items: center; gap: 8px; }
 }
+/* Alone on its page, the chart takes the height of the card. */
+.invoice-year .overview-plot { --plot: calc(min(640px, 100dvh - 130px) - 260px); }
+@media (max-width: 860px) { .invoice-year .overview-plot { --plot: calc(min(640px, 100dvh - 130px) - 300px); } }

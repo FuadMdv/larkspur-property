@@ -1,28 +1,28 @@
 /* Pages for tenants, owners and vendors: no menu, one thing to do. Phone first. */
 
-.public { display: flex; flex-direction: column; min-height: 100dvh; max-width: 1120px; margin-inline: auto; padding: 0 20px; }
+.public { display: flex; flex-direction: column; min-height: 100dvh; max-width: 1240px; margin-inline: auto; padding: 0 20px; }
 .public-top, .public-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 18px 0; }
 .public-top .brand { padding: 0; }
 .public-top > span:last-child, .public-foot { color: var(--ink-3); }
 .public-foot { margin-top: auto; font-size: 14px; }
 .public main { padding: 24px 0 48px; }
-.public h1 { font-size: 34px; font-weight: 500; line-height: 1.08; letter-spacing: -0.04em; text-wrap: balance; }
-.public h2 { font-size: 22px; letter-spacing: -0.02em; }
-/* The one card of the page holds what the visitor has to do. */
-.public-task { display: grid; gap: 16px; align-self: start; padding: 24px 20px; }
+.public-task { display: grid; gap: 16px; padding-bottom: 20px; }
+.public-task > :not(header) { margin-inline: 20px; }
+.public-task h3 { font-size: 22px; font-weight: 450; letter-spacing: -0.02em; }
 
 /* ---------- Tenant ---------- */
 
-.tenant, .job { display: grid; gap: 32px; }
-.tenant-request { display: grid; gap: 18px; }
-.tenant-request + .tenant-request { margin-top: 36px; }
-.tenant-request > p:first-of-type { margin-top: -8px; font-size: 18px; color: var(--ink-2); }
-.tenant small { display: block; }
-.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-3); }
-.steps li { padding-top: 8px; border-top: 3px solid var(--line-strong); }
-.steps [data-done] { border-top-color: var(--ink); color: var(--ink); }
-.tenant-earlier { margin-top: 36px; }
-.tenant-earlier p { padding-top: 10px; }
+.tenant-request { display: grid; gap: 6px; }
+.tenant-request strong { font-size: 30px; font-weight: 400; line-height: 1.2; letter-spacing: -0.035em; text-wrap: balance; }
+.tenant-request p { color: var(--ink-3); }
+.tenant-request .photo { margin-top: 14px; }
+/* Each step is a block. The one the repair has reached is blue. */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 14px 0 0; padding: 0; list-style: none; }
+.steps li { display: flex; align-items: flex-end; height: 72px; padding: 9px 12px; border-radius: 12px; background: var(--ground); color: var(--ink-3); line-height: 1.2; }
+.steps [data-done] { background: #a9cbee; color: var(--ink); }
+.steps [data-now] { background: var(--accent); color: #fff; }
+.tenant-earlier li + li { margin-top: 12px; }
+.tenant-earlier :is(b, small) { display: block; }
 
 /* What was read, above the facts taken from it. */
 .message-read { padding: 14px 18px; border-radius: 11px; background: var(--soft); }
@@ -31,10 +31,7 @@
 
 /* ---------- Vendor ---------- */
 
-.job h1 { margin: 2px 0 18px; }
-.job .photo { margin-bottom: 18px; }
-.job blockquote { margin-bottom: 20px; color: var(--ink-2); }
-.public-task > .button { justify-self: start; }
+.job blockquote { margin-bottom: 14px; }
 .cost-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 76px 92px 44px; gap: 6px; padding: 5px 0; }
 .cost-row:first-child { align-items: end; font-size: 14px; line-height: 1.25; color: var(--ink-3); }
 .cost-row .button { padding: 0; }
@@ -44,25 +41,24 @@
 
 /* ---------- Owner ---------- */
 
-.owner-question { display: grid; gap: 24px; }
-.owner-question + .owner-question { margin-top: 48px; }
-.owner-question h1 + p { max-width: 32em; margin-top: 18px; font-size: 18px; color: var(--ink-2); }
-.owner-buildings { margin-top: 48px; }
-.owner-buildings > ul { margin-top: 10px; }
-.owner-buildings > ul li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding: 12px 0; }
+.owner-question { display: grid; gap: 20px 48px; }
+.owner-question p { font-size: 18px; }
+.owner-question .facts { margin-top: 10px; }
+.owner-buildings li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding: 12px 0; }
+.owner-buildings li + li { border-top: 1px solid var(--line); }
 .owner-buildings .bar { grid-column: 1 / -1; grid-row: 2; }
 
 @media (min-width: 861px) {
-  .public main { padding-top: 48px; }
-  .public h1 { font-size: 48px; }
-  .public-task { padding: 28px 30px 30px; }
-  .tenant { grid-template-columns: minmax(0, 1fr) 460px; gap: 72px; }
-  .job { grid-template-columns: minmax(0, 1fr) 550px; gap: 56px; }
-  .owner-question { grid-template-columns: minmax(0, 1fr) 440px; gap: 72px; align-items: start; }
-  .owner-buildings > ul li { grid-template-columns: 210px minmax(0, 1fr) 160px; }
+  .public main { padding-top: 32px; }
+  .tenant { grid-template-columns: minmax(0, 1fr) 460px; }
+  .job { grid-template-columns: minmax(0, 1fr) 590px; }
+  .owner-question { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .owner-buildings li { grid-template-columns: 210px minmax(0, 1fr) 160px; }
   .owner-buildings .bar { grid-column: 2; grid-row: 1; }
 }
 @media (max-width: 860px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps li { height: 56px; }
   /* Name and kind on the first line, numbers on the second. */
   .cost-row { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; padding: 8px 0; }
   .cost-row:first-child { display: none; }

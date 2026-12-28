@@ -1,6 +1,8 @@
+import { History, Wrench } from "lucide-react";
 import Image from "next/image";
 import { PublicPage } from "@/components/PublicPage";
 import { ReportProblem } from "@/components/ReportProblem";
+import { PageHead, Tile } from "@/components/ui";
 import { SAVED_MESSAGE } from "@/lib/ai/saved";
 import { requirePage } from "@/lib/session";
 import { tenantHome, type TenantRequest } from "@/lib/views/tenant";
@@ -13,16 +15,15 @@ export default async function TenantPage() {
   const earlier = requests.filter((r) => !r.isOpen);
 
   return (
-    <PublicPage who={`${firstName}, ${place}`} credit={requests.some((r) => r.photo?.includes("unsplash")) ? "Photo: Unsplash" : undefined}>
-      <div className="tenant">
-        <div>
-          {open.map((request, i) => <OpenRequest key={request.id} request={request} isFirst={i === 0} />)}
-          {open.length === 0 && <h1>Nothing is broken</h1>}
+    <PublicPage who={`${firstName}, ${place}`}>
+      <PageHead title={`Good morning, ${firstName}`} note={open[0]?.headline ?? "Nothing is broken in your apartment."} />
+      <div className="tiles tenant">
+        <div className="tiles">
+          {open.map((request) => <OpenRequest key={request.id} request={request} />)}
           {earlier.length > 0 && (
-            <section className="tenant-earlier">
-              <h2>Earlier</h2>
-              {earlier.map((r) => <p key={r.id}><b>{r.summary}</b><small>{r.detail}</small></p>)}
-            </section>
+            <Tile icon={History} title="Earlier repairs">
+              <ul className="tile-body tenant-earlier">{earlier.map((r) => <li key={r.id}><b>{r.summary}</b><small>{r.detail}</small></li>)}</ul>
+            </Tile>
           )}
         </div>
         <ReportProblem sampleMessage={SAVED_MESSAGE} acceptsPhotos={acceptsPhotos()} isFirst={open.length === 0} />
@@ -31,17 +32,18 @@ export default async function TenantPage() {
   );
 }
 
-function OpenRequest({ request, isFirst }: { request: TenantRequest; isFirst: boolean }) {
-  const Heading = isFirst ? "h1" : "h2";
+function OpenRequest({ request }: { request: TenantRequest }) {
   return (
-    <section className="tenant-request">
-      <Heading>{request.headline}</Heading>
-      <p>{request.detail}</p>
-      <ol className="steps">
-        {request.steps.map((step) => <li key={step.label} data-done={step.isDone || undefined}>{step.label}</li>)}
-      </ol>
-      {request.photo && <Image className="photo" src={request.photo} alt={request.summary} width={900} height={560} unoptimized />}
-      <p><b>{request.summary}</b><small>Reported {request.reported}</small></p>
-    </section>
+    <Tile icon={Wrench} title={request.summary} side={<small>Reported {request.reported}</small>}>
+      <div className="tile-body tenant-request">
+        <strong>{request.headline}</strong>
+        <p>{request.detail}</p>
+        <ol className="steps">
+          {request.steps.map((step, at) => <li key={step.label} data-done={step.isDone || undefined} data-now={(step.isDone && !request.steps[at + 1]?.isDone) || undefined}>{step.label}</li>)}
+        </ol>
+        {/* Only what the tenant took. A stock picture says nothing about this apartment. */}
+        {request.photo && !request.photo.includes("unsplash") && <Image className="photo" src={request.photo} alt={request.summary} width={900} height={560} unoptimized />}
+      </div>
+    </Tile>
   );
 }

@@ -1,7 +1,7 @@
 import { NewRequest } from "@/components/NewRequest";
 import { BillsOverview } from "@/components/today/BillsOverview";
 import { BillsToCheck } from "@/components/today/BillsToCheck";
-import { Figures } from "@/components/today/Figures";
+import { DayFigures } from "@/components/today/DayFigures";
 import { OpenRepairs } from "@/components/today/OpenRepairs";
 import { SAVED_MESSAGE } from "@/lib/ai/saved";
 import { dayOf, formatLongDay, now } from "@/lib/clock";
@@ -26,7 +26,7 @@ export default async function TodayPage() {
         </div>
         <NewRequest tenants={tenants} sampleMessage={SAVED_MESSAGE} acceptsPhotos={acceptsPhotos()} />
       </header>
-      <Figures figures={deskFigures(open, bills, months)} />
+      <DayFigures figures={deskFigures(open, bills, months)} />
       <BillsOverview months={months} />
       <OpenRepairs trades={openByTrade(open)} due={dueToday(open)} />
       <BillsToCheck bills={bills} />

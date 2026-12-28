@@ -1,11 +1,18 @@
-import Link from "next/link";
 import { RepairSteps } from "@/components/RepairSteps";
-import { PageHead } from "@/components/ui";
+import { Figure, Figures, PageHead } from "@/components/ui";
 import { dollars } from "@/lib/money";
 import { requirePage } from "@/lib/session";
 import { listRepeats, type ChainRow } from "@/lib/views/control";
 
 const costOf = ({ spentCents, pendingCents }: ChainRow) => spentCents + pendingCents;
+
+const overPrice = (chain: ChainRow) => (chain.replacementCents === null ? 0 : costOf(chain) - chain.replacementCents);
+
+function comparison(chain: ChainRow) {
+  if (chain.replacementCents === null) return "on repairs";
+  const over = overPrice(chain);
+  return over > 0 ? `A new one costs ${dollars(over)} less` : `A new one costs ${dollars(-over)} more`;
+}
 
 /** Answers: is it time to stop repairing and buy a new one? */
 export default async function RepeatsPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
@@ -19,28 +26,12 @@ export default async function RepeatsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHead title={pastPrice ? `${pastPrice} of ${chains.length} repeat repairs already ${pastPrice === 1 ? "costs" : "cost"} more than a new one` : "Every repeat repair still costs less than a new one"} />
-      <section className="repeats">
-        {chains.map((chain) => <RepeatCard key={chain.orderId} chain={chain} isChosen={chain === chosen} />)}
-      </section>
+      <Figures>
+        {chains.map((chain) => (
+          <Figure key={chain.orderId} href={`/repeats?id=${chain.orderId}`} isChosen={chain === chosen} title={`${chain.itemName}, ${chain.place}`} value={dollars(costOf(chain))} isUrgent={overPrice(chain) > 0}>{comparison(chain)}</Figure>
+        ))}
+      </Figures>
       <RepairSteps chain={chosen} />
     </>
-  );
-}
-
-/** One thing: what its repairs have cost so far against the price of a new one. */
-function RepeatCard({ chain, isChosen }: { chain: ChainRow; isChosen: boolean }) {
-  const { replacementCents } = chain;
-  const cost = costOf(chain);
-  const over = replacementCents === null ? 0 : cost - replacementCents;
-
-  return (
-    <Link className="card repeat" href={`/repeats?id=${chain.orderId}`} aria-current={isChosen || undefined} scroll={false}>
-      <div>
-        <h2>{chain.itemName}</h2>
-        <small>{chain.place}</small>
-        <p className="repeat-sum"><strong>{dollars(cost)}</strong>on repairs</p>
-        {replacementCents !== null && <p className={over > 0 ? "red" : "quiet"}>{over > 0 ? `A new one costs ${dollars(over)} less` : `A new one costs ${dollars(-over)} more`}</p>}
-      </div>
-    </Link>
   );
 }

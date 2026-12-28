@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MessageSquareText, ReceiptText, Wrench } from "lucide-react";
+import { Clock, MessageSquareText, ReceiptText, Wrench } from "lucide-react";
 import { DeadlineTrack } from "@/components/DeadlineTrack";
 import { VendorLanes } from "@/components/VendorLanes";
 import { EstimateLines, OtherSteps, VendorLinkButtons, VendorPicker } from "@/components/OrderActions";
 import { Photo } from "@/components/Photo";
-import { Facts, PageHead } from "@/components/ui";
+import { Facts, PageHead, Tile } from "@/components/ui";
 import { problemName } from "@/lib/catalog";
 import { formatWhen, hoursBetween, now } from "@/lib/clock";
 import { DeskError } from "@/lib/errors";
@@ -32,16 +32,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         {detail.vendorLink && isOpen(order) && <VendorLinkButtons href={detail.vendorLink} />}
       </PageHead>
 
-      <section className="card order-clock">
+      <Tile icon={Clock} title="Time to start" isMain={needsVendor} className="order-clock">
         <DeadlineTrack order={order} isFigureOnly={needsVendor} />
         {needsVendor && <VendorLanes orderId={order.id} choices={vendorChoices} passed={hoursBetween(order.reportedAt, now())} allowed={hoursBetween(order.reportedAt, order.dueAt)} dueText={formatWhen(order.dueAt)} />}
         <details>
           <summary>What happened, {events.length} steps</summary>
           <ol>{events.map((event) => <li key={event.id}><time>{formatWhen(event.at)}</time><span>{event.actor}</span><p>{event.text}</p></li>)}</ol>
         </details>
-      </section>
+      </Tile>
 
-      <div className="order-blocks">
+      <div className="tiles order-blocks">
         <MessageRead detail={detail} />
         <VendorBlock detail={detail} needsVendor={needsVendor} />
       </div>
@@ -53,8 +53,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 function MessageRead({ detail: { order, row, tenant, itemName } }: { detail: OrderDetail }) {
   const isFromTenant = order.source === "Tenant page";
   return (
-    <section className="card order-message">
-      <h2><MessageSquareText />{order.source === "Phone" ? `Notes from the call with ${tenant.name}` : `${tenant.name} wrote`}</h2>
+    <Tile icon={MessageSquareText} title={order.source === "Phone" ? `Notes from the call with ${tenant.name}` : `${tenant.name} wrote`}>
       <blockquote>{order.message}</blockquote>
       <div className="order-reading">
         {row.photo && <Photo src={row.photo} alt={order.summary} width={250} height={210} />}
@@ -67,22 +66,21 @@ function MessageRead({ detail: { order, row, tenant, itemName } }: { detail: Ord
         ]} />
       </div>
       <p className="quiet">Read from the {order.source === "Phone" ? "notes" : "message"}, checked by {isFromTenant ? "the tenant" : "the manager"}. {URGENCY_NAME[order.urgency]} by our rule: {order.urgencyReason.charAt(0).toLowerCase() + order.urgencyReason.slice(1)}.</p>
-    </section>
+    </Tile>
   );
 }
 
 function VendorBlock({ detail, needsVendor }: { detail: OrderDetail; needsVendor: boolean }) {
   const { order, row, warrantyNote } = detail;
   // The lanes above already ask who takes it.
-  if (needsVendor) return <section className="card order-vendor"><h2><Wrench />Other steps</h2>{warrantyNote && <p>{warrantyNote}</p>}<OtherSteps detail={detail} /></section>;
+  if (needsVendor) return <Tile icon={Wrench} title="Other steps" className="order-vendor">{warrantyNote && <p>{warrantyNote}</p>}<OtherSteps detail={detail} /></Tile>;
   const canChangeVendor = isOpen(order) && !order.startedAt;
   return (
-    <section className="card order-vendor">
-      <h2><Wrench />{row.vendorName ?? "Who can take it"}</h2>
+    <Tile icon={Wrench} title={row.vendorName ?? "Who can take it"} className="order-vendor">
       {warrantyNote && <p>{warrantyNote}</p>}
       {order.vendorId ? <EstimateLines detail={detail} /> : canChangeVendor ? <VendorPicker detail={detail} /> : <p className="quiet">Done by our own staff, so there is no estimate and no invoice.</p>}
       {canChangeVendor && order.vendorId && <details><summary>Change the vendor</summary><VendorPicker detail={detail} /></details>}
       {isOpen(order) && <details><summary>Other steps</summary><OtherSteps detail={detail} /></details>}
-    </section>
+    </Tile>
   );
 }

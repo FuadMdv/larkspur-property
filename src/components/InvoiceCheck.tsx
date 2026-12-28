@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, RotateCcw } from "lucide-react";
+import { Check, FileCheck2, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { dayOf, formatDate, formatWhen } from "@/lib/clock";
@@ -11,6 +11,7 @@ import type { LinePrice } from "@/lib/price-check";
 import type { InvoiceRow } from "@/lib/views/manager";
 import { ProofFacts } from "./ProofFacts";
 import { RepairHistory } from "./RepairHistory";
+import { Tile } from "./ui";
 import { useSend } from "./use-send";
 
 /**
@@ -30,15 +31,11 @@ export function InvoiceCheck({ invoice }: { invoice: InvoiceRow }) {
   const decide = (action: "approve" | "hold") => send({ action, letGo, note: note.trim() || null });
 
   return (
-    <article className="card paper">
-      <header className="paper-head">
-        <div>
-          <h2>{invoice.vendorName}</h2>
-          <p>{invoice.summary}, <Link href={`/orders/${invoice.orderId}`}>{invoice.place}</Link></p>
-          <p>{invoice.number}, came {formatDate(dayOf(invoice.receivedAt))}</p>
-        </div>
+    <Tile icon={FileCheck2} title={invoice.vendorName} isMain={!isDecided} side={<small>{invoice.number}, came {formatDate(dayOf(invoice.receivedAt))}</small>} className="paper">
+      <div className="paper-head">
+        <p>{invoice.summary}, <Link href={`/orders/${invoice.orderId}`}>{invoice.place}</Link></p>
         <p className="paper-pay"><strong>{dollars(payCents)}</strong>{isDecided ? "approved" : "to pay"}{heldCents > 0 && <span className="saved">{dollars(heldCents)} held back</span>}</p>
-      </header>
+      </div>
 
       {check.findings.map((finding) => (
         <FindingBlock key={finding.kind + finding.evidence[0]} finding={finding} invoice={invoice} isLetGo={letGo.includes(finding.kind)} isOnlyOne={moneyFindings.length < 2} onToggle={() => toggle(finding.kind)} />
@@ -70,7 +67,7 @@ export function InvoiceCheck({ invoice }: { invoice: InvoiceRow }) {
         </footer>
       )}
       {error && <p className="red" role="alert">{error}</p>}
-    </article>
+    </Tile>
   );
 }
 

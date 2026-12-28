@@ -1,4 +1,6 @@
+import { Repeat2 } from "lucide-react";
 import Link from "next/link";
+import { Tile } from "@/components/ui";
 import { formatDate } from "@/lib/clock";
 import { dollars } from "@/lib/money";
 import type { ChainRow } from "@/lib/views/control";
@@ -15,11 +17,7 @@ export function RepairSteps({ chain }: { chain: ChainRow }) {
   const share = (cents: number) => `${(cents / topCents) * 100}%`;
 
   return (
-    <section className="card repair-cost">
-      <header className="card-head">
-        <h2>{itemName}, {place}</h2>
-        <p>{repairs.length} repairs in {days} days{sameVendorCameBack && ", the same vendor each time"}</p>
-      </header>
+    <Tile icon={Repeat2} title={`${itemName}, ${place}`} side={<p>{repairs.length} repairs in {days} days{sameVendorCameBack && ", the same vendor each time"}</p>} className="repair-cost">
       <div className="cost-plot" aria-hidden="true">
         {steps.map(({ repair, totalCents }) => (
           <div key={repair.orderId} data-over={(replacementCents !== null && totalCents > replacementCents) || undefined} style={{ height: share(totalCents) }}><strong>{dollars(totalCents)}</strong></div>
@@ -34,6 +32,6 @@ export function RepairSteps({ chain }: { chain: ChainRow }) {
           </li>
         ))}
       </ol>
-    </section>
+    </Tile>
   );
 }

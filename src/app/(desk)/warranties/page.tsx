@@ -1,5 +1,6 @@
+import { CalendarDays, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { Facts, PageHead } from "@/components/ui";
+import { Facts, Figure, Figures, PageHead, Tile } from "@/components/ui";
 import { addDays, dayOf, daysBetween, formatDate, formatLongDay, now, weekday } from "@/lib/clock";
 import { requirePage } from "@/lib/session";
 import { listWarranties, type WarrantyRow } from "@/lib/views/control";
@@ -15,11 +16,18 @@ export default async function WarrantiesPage({ searchParams }: { searchParams: P
   const { live, endingSoon } = await listWarranties(DAYS_AHEAD);
   const chosen = endingSoon.find((w) => keyOf(w) === id) ?? endingSoon[0];
 
+  const endsThisMonth = endingSoon.filter((w) => w.until.slice(0, 7) === dayOf(now()).slice(0, 7)).length;
+
   return (
     <>
-      <PageHead title={`${endingSoon.length} warranties end in ${DAYS_AHEAD} days`} note={`${live} are running in total`} />
+      <PageHead title={`${endingSoon.length} warranties end in ${DAYS_AHEAD} days`} note="After the last day a repair is no longer free." />
+      <Figures>
+        <Figure title="Running" value={live}>labor and parts</Figure>
+        <Figure title="End this month" value={endsThisMonth}>of {endingSoon.length} in {DAYS_AHEAD} days</Figure>
+        {endingSoon[0] && <Figure title="The next one" value={formatDate(endingSoon[0].until)} isUrgent={endingSoon[0].daysLeft < 7}>{endingSoon[0].daysLeft} days left</Figure>}
+      </Figures>
       {chosen && (
-        <div className="warranties">
+        <div className="tiles warranties">
           <Calendar warranties={endingSoon} chosen={chosen} />
           <WarrantyCard warranty={chosen} />
         </div>
@@ -35,7 +43,7 @@ function Calendar({ warranties, chosen }: { warranties: WarrantyRow[]; chosen: W
   const first = addDays(today, -weekday(today));
   const days = Array.from({ length: Math.ceil((daysBetween(first, last) + 1) / 7) * 7 }, (_, n) => addDays(first, n));
   return (
-    <section className="card calendar">
+    <Tile icon={CalendarDays} title="Last days" className="calendar">
       <div className="calendar-week" aria-hidden="true">{WEEK.map((name) => <span key={name}>{name}</span>)}</div>
       <ol>
         {days.map((day, n) => {
@@ -50,15 +58,14 @@ function Calendar({ warranties, chosen }: { warranties: WarrantyRow[]; chosen: W
           );
         })}
       </ol>
-    </section>
+    </Tile>
   );
 }
 
 function WarrantyCard({ warranty: w }: { warranty: WarrantyRow }) {
   const used = 1 - w.daysLeft / daysBetween(w.from, w.until);
   return (
-    <section className="card warranty">
-      <h2>{w.itemName}, {w.place}</h2>
+    <Tile icon={ShieldCheck} title={`${w.itemName}, ${w.place}`} isMain className="warranty">
       <p><strong>{w.daysLeft === 0 ? "Today" : w.daysLeft}</strong>{w.daysLeft === 0 ? "is the last day" : `${w.daysLeft === 1 ? "day" : "days"} left`}</p>
       <div className="bar" aria-hidden="true"><i style={{ width: `${used * 100}%` }} /></div>
       <Facts facts={[
@@ -69,6 +76,6 @@ function WarrantyCard({ warranty: w }: { warranty: WarrantyRow }) {
         ["Last day", formatLongDay(w.until)],
       ]} />
       {w.orderId && <Link className="button" href={`/orders/${w.orderId}`}>Open the {w.source === "maker" ? "installation" : "repair"}</Link>}
-    </section>
+    </Tile>
   );
 }

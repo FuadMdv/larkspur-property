@@ -1,12 +1,15 @@
+import { Inbox } from "lucide-react";
 import Link from "next/link";
 import { InvoiceCheck } from "@/components/InvoiceCheck";
 import { BillsOverview } from "@/components/today/BillsOverview";
-import { PageHead } from "@/components/ui";
+import { Figure, Figures, PageHead, Tile } from "@/components/ui";
 import { dollars } from "@/lib/money";
 import { requirePage } from "@/lib/session";
 import type { MonthTotal } from "@/lib/types";
 import { listInvoices, listMonthTotals, waitingInvoices, type InvoiceRow } from "@/lib/views/manager";
 import { currentMonth } from "@/lib/views/today";
+
+const sumOf = (list: InvoiceRow[], field: "invoicedCents" | "payCents") => list.reduce((sum, { check }) => sum + check[field], 0);
 
 /** Answers: what exactly is wrong with this invoice, and what proves it? */
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ id?: string; show?: string }> }) {
@@ -19,13 +22,21 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const list = isApproved ? all.filter((i) => i.status === "approved") : waiting;
   const open = asked ?? list[0];
 
+  const heldBack = sumOf(list, "invoicedCents") - (isApproved ? list.reduce((sum, i) => sum + (i.approvedCents ?? 0), 0) : sumOf(list, "payCents"));
+
   if (show === "year") return <Year months={[...(await listMonthTotals()), currentMonth(all)]} />;
   return (
     <>
       <PageHead title="Invoices">
         <InvoiceTabs current={isApproved ? "approved" : "waiting"} />
       </PageHead>
-      <div className="invoices">
+      <Figures>
+        <Figure title={isApproved ? "Approved" : "To decide"} value={list.length}>{dollars(sumOf(list, "invoicedCents"))} asked</Figure>
+        <Figure title={isApproved ? "Paid" : "We pay"} value={dollars(isApproved ? list.reduce((sum, i) => sum + (i.approvedCents ?? 0), 0) : sumOf(list, "payCents"))} />
+        <Figure title="Held back" value={dollars(heldBack)}>{Math.round((heldBack / (sumOf(list, "invoicedCents") || 1)) * 100)}% of the sum</Figure>
+      </Figures>
+      <div className="tiles invoices">
+        <Tile icon={Inbox} title={isApproved ? "Approved" : "To decide"} side={<small>{list.length}</small>}>
         <ul className="invoice-list">
           {list.map((invoice) => (
             <li key={invoice.id}>
@@ -37,6 +48,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           ))}
           {list.length === 0 && <li className="quiet">Every invoice is decided. New ones appear here when a vendor sends them.</li>}
         </ul>
+        </Tile>
         {/* A decided invoice is mounted again, so its choices do not carry over. */}
         {open && <InvoiceCheck key={open.id + open.status} invoice={open} />}
       </div>
