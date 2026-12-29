@@ -1,5 +1,7 @@
 # Larkspur Property
 
+[![Checks](https://github.com/FuadMdv/larkspur-property/actions/workflows/checks.yml/badge.svg)](https://github.com/FuadMdv/larkspur-property/actions/workflows/checks.yml)
+
 A maintenance desk for a property manager with 600 apartments in 14 buildings. A tenant's message becomes a work order
 with a deadline, a vendor and a price check before work starts. When the invoice arrives, it is laid against the agreed
 estimate and the past repairs of the same thing. Larkspur and everyone in it are made up.
