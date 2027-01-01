@@ -35,7 +35,7 @@
 .repairs { padding-bottom: 8px; }
 .repairs h3 { padding: 4px 20px 6px; color: var(--ink-3); font-weight: 400; }
 .trades { display: flex; gap: 4px; padding: 16px 20px 12px; }
-.trades li { flex-basis: 0; min-width: 0; }
+.trades li { flex-basis: 0; min-width: 72px; }
 .trades a { display: flex; align-items: flex-end; height: 72px; padding: 8px 12px; border-radius: 12px; background: #e4e4e4; font-size: 22px; line-height: 1; text-decoration: none; }
 .trades a:hover { opacity: 0.88; }
 .trades b { font-weight: 450; }
