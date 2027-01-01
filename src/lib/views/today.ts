@@ -46,7 +46,7 @@ export const deskFigures = (open: OrderRow[], bills: InvoiceRow[], months: Month
     bills: bills.length,
     askedCents: bills.reduce((sum, { check }) => sum + check.invoicedCents, 0),
     yearHeldCents: held,
-    yearShare: held / billed,
+    yearShare: billed ? held / billed : 0,
   };
 };
 

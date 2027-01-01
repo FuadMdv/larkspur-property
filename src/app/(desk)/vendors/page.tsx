@@ -25,7 +25,9 @@ export default async function VendorsPage({ searchParams }: { searchParams: Prom
   const chosen = vendors.find((vendor) => vendor.id === id) ?? barred[0] ?? vendors[0];
   const trades = (Object.keys(TRADES) as Trade[]).filter((trade) => vendors.some((vendor) => vendor.trades.includes(trade)));
 
-  const slowest = Math.max(...vendors.map((vendor) => vendor.averageResponseHours ?? 0));
+  if (!chosen) return <PageHead title="No vendors yet" note="The first one shows up here with its trade, its insurance and how fast it starts." />;
+
+  const slowest = Math.max(1, ...vendors.map((vendor) => vendor.averageResponseHours ?? 0));
   const quickest = vendors.find((vendor) => vendor.averageResponseHours !== null);
 
   return (

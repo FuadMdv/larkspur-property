@@ -1,5 +1,5 @@
 import type { Item, Problem } from "../catalog";
-import { addDays, addHours, clockTime, dayOf, denver, now, weekday } from "../clock";
+import { addDays, addHours, clockTime, dayOf, denver, SAMPLE_NOW, weekday } from "../clock";
 import { HOURS_TO_START, triage } from "../triage";
 import type { Building } from "../types";
 
@@ -60,7 +60,7 @@ export function houseJobs(buildings: Building[], takenPlaces: Set<string>): Hous
 
   // Requests of today and yesterday are written out in open.ts.
   for (let daysAgo = DAYS - 1; daysAgo >= 2; daysAgo--) {
-    const day = addDays(dayOf(now()), -daysAgo);
+    const day = addDays(dayOf(SAMPLE_NOW), -daysAgo);
     const isCold = COLD_SPELLS.some(([from, to]) => day >= from && day <= to);
     const isWeekend = [0, 6].includes(weekday(day));
     const count = Math.round(between(2, 5.4) * (isWeekend ? 0.5 : 1) + (isCold ? between(1.5, 4.5) : 0));
@@ -76,7 +76,7 @@ export function houseJobs(buildings: Building[], takenPlaces: Set<string>): Hous
       const wait = allowed * (isLate ? between(1.1, 1.5) : between(0.08, allowed > 24 ? 0.4 : 0.7));
       const startedAt = inWorkingHours(addHours(reportedAt, toFiveMinutes(wait)), addHours(reportedAt, allowed));
       const finishedAt = addHours(startedAt, toFiveMinutes(between(0.3, 1.5)));
-      if (finishedAt > now()) continue;
+      if (finishedAt > SAMPLE_NOW) continue;
       jobs.push({ id: `H-${401 + jobs.length}`, place: [building, unit, `${pick(FIRST)} ${pick(LAST)}`], item, problem, summary, reportedAt, startedAt, finishedAt });
     }
   }

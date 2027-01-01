@@ -1,5 +1,7 @@
-// "Today" is fixed so the sample data always tells the same story. Everything is shown in Denver time.
-const ZONE = "America/Denver";
+import { hasRealClock } from "@/company/clock";
+
+// In the demo "today" is fixed, so the sample data always tells the same story. Everything is shown in Denver time.
+export const ZONE = "America/Denver";
 
 // Building a formatter costs far more than using it, and one page formats thousands of dates. So each is built once.
 const DAY = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE });
@@ -19,9 +21,6 @@ export function denver(wallTime: string): string {
   return isWinter ? winter.toISOString() : new Date(`${day}T${time}:00-06:00`).toISOString();
 }
 
-/** Current moment. The only place to change when the app goes live. */
-export const now = () => denver("2026-12-15 10:20");
-
 const HOUR = 3_600_000;
 export const addHours = (instant: string, hours: number) => new Date(Date.parse(instant) + hours * HOUR).toISOString();
 export const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / HOUR;
@@ -30,6 +29,16 @@ export const hoursBetween = (from: string, to: string) => (Date.parse(to) - Date
 export const dayOf = (instant: string) => DAY.format(new Date(instant));
 /** Denver time in 24 hours, "14:05". */
 export const clockTime = (instant: string) => CLOCK.format(new Date(instant));
+
+/** The moment at which the sample stands still. */
+export const SAMPLE_NOW = denver("2026-12-15 10:20");
+export const now = () => (hasRealClock() ? new Date().toISOString() : SAMPLE_NOW);
+
+/** "Good morning", by the clock in Denver. */
+export function greeting() {
+  const hour = Number(clockTime(now()).slice(0, 2));
+  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+}
 
 const utcNoon = (day: string) => new Date(`${day}T12:00:00Z`);
 export const addDays = (day: string, days: number) => new Date(utcNoon(day).getTime() + days * 24 * HOUR).toISOString().slice(0, 10);

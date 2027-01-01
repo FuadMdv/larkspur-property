@@ -4,19 +4,20 @@ import { PublicPage } from "@/components/PublicPage";
 import { ReportProblem } from "@/components/ReportProblem";
 import { PageHead, Tile } from "@/components/ui";
 import { SAVED_MESSAGE } from "@/lib/ai/saved";
+import { greeting } from "@/lib/clock";
 import { requirePage } from "@/lib/session";
 import { tenantHome, type TenantRequest } from "@/lib/views/tenant";
 import { acceptsPhotos } from "@/lib/db";
 
 export default async function TenantPage() {
-  const { personId } = await requirePage("tenant", "/tenant");
-  const { firstName, place, requests } = await tenantHome(personId);
+  const session = await requirePage("tenant", "/tenant");
+  const { firstName, place, requests } = await tenantHome(session.personId);
   const open = requests.filter((r) => r.isOpen);
   const earlier = requests.filter((r) => !r.isOpen);
 
   return (
-    <PublicPage who={`${firstName}, ${place}`}>
-      <PageHead title={`Good morning, ${firstName}`} note={open[0]?.headline ?? "Nothing is broken in your apartment."} />
+    <PublicPage signedInAs={session.name} who={`${firstName}, ${place}`}>
+      <PageHead title={`${greeting()}, ${firstName}`} note={open[0]?.headline ?? "Nothing is broken in your apartment."} />
       <div className="tiles tenant">
         <div className="tiles">
           {open.map((request) => <OpenRequest key={request.id} request={request} />)}

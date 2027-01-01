@@ -37,7 +37,7 @@ npm run eval       # AI reading on recorded answers
 npm run typecheck && npm run lint && npm run build
 ```
 
-No keys are needed. `.env.example` lists the two optional ones.
+No keys are needed. `.env.example` lists the optional ones. In the demo "today" is always December 15, 2026.
 
 ## Routes for the manager
 
@@ -79,7 +79,34 @@ become questions with our own wording. A person checks the form before anything 
 Without a key, the form shows one saved example, and any other text goes through a plain word search. The page says which.
 
 The 8 evals run on **recorded answers written by hand**. They prove what the code does with good, bad and hostile answers. They do not measure
-the model; for that, run the same messages with a key.
+the model. `npm run eval -- --live` asks Claude eleven messages, needs a key, and writes accuracy, time and cost to `evals/RESULTS.md`.
+It has not been run yet.
+
+## For an office: its own tables and accounts
+
+The demo needs no sign-in, and a visitor can look at it as a sample person of each side. With `COMPANY_DATABASE_URL` set, the
+switch between people is gone: everybody signs in with an email and a password, "today" is the real day, and everything is
+kept in the tables of `supabase/migrations`. Any Postgres works; on a plain one the setup adds the few parts of Supabase the
+tables expect.
+
+```
+export COMPANY_DATABASE_URL=postgres://...
+npm run db:setup -- --example     # tables, example people and their records, moved to this week
+npm run account -- maya@larkspur.example "Maya Lindholm"
+npm run build && npm start
+```
+
+Leave out `-- --example` for an empty office, and add a role after the name to create the first person.
+
+- Passwords are saved as scrypt hashes, session tokens as SHA-256 hashes. A session lasts 12 hours, and a new password ends all of them.
+- After five wrong passwords the account waits 15 minutes. Whoever knows an email can cause that wait on purpose.
+- There is no screen for accounts and no "forgot password": both go through `npm run account`.
+- One change is saved at a time, and a page reads all the tables. That fits one office, not a chain of them.
+- `tests/company.test.ts` runs in memory with PGlite, and in GitHub Actions on a Postgres 17 server with an ordinary user.
+- No real company has worked on it yet.
+- Owners and tenants have accounts too: `npm run account -- elena@home.example "Elena Ortiz" tenant <id in tenants>`. Everybody sees their own side only.
+- Set `APP_SECRET`, or the links of vendors stop working with every build.
+- There is no screen for buildings, owners, tenants and vendors. They are added with SQL.
 
 ## The public demo
 
@@ -90,7 +117,7 @@ On a host with several servers the demo needs one Postgres database, or each ser
    the next release.
 
 The whole state is one row (`src/lib/shared-state.ts`), and it starts over every day at 8:00 UTC and with every release. One change is
-saved at a time. That is enough for a demo. A real customer gets the tables from the other migration files.
+saved at a time. That is enough for a demo. A real customer gets the tables described above.
 
 All visitors together get `AI_CALLS_PER_DAY` calls to Claude, 40 by default (`src/lib/claude-limit.ts`). After that the app works as it
 does without a key.
@@ -99,8 +126,6 @@ The public demo takes no photos, because every visitor would see them.
 
 ## Limits
 
-- The app does not use the tables in `supabase/migrations` yet. "Today" is fixed at December 15, 2026 in `src/lib/clock.ts`.
-- There is no real sign-in. Opening an area signs you in as its sample person; every route still checks the role.
 - Nothing is sent. "Ask the owner" puts the question on the owner's page; the vendor link has to be copied.
 - "Approve" records a decision. It does not pay anyone.
 - The price, repeat and warranty checks compare apartment, item and line names. Two names for one part will not match.

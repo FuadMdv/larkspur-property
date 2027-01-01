@@ -21,7 +21,8 @@ export function BillsOverview({ months }: { months: MonthTotal[] }) {
   const low = Math.min(...months.map(paidOf));
   const high = Math.max(...months.map((month) => month.billedCents));
   const xAt = (index: number) => ((index + 0.5) / months.length) * WIDTH;
-  const yOf = (cents: number) => HEIGHT - ROOM - ((cents - low) / (high - low)) * (HEIGHT - 2 * ROOM);
+  // On a company's first day every month is the same height.
+  const yOf = (cents: number) => HEIGHT - ROOM - ((cents - low) / (high - low || 1)) * (HEIGHT - 2 * ROOM);
   // The lines run flat to both edges of the card.
   const lineOf = (centsOf: (month: MonthTotal) => number): Point[] => {
     const inner = months.map((month, index): Point => [xAt(index), yOf(centsOf(month))]);
@@ -44,7 +45,7 @@ export function BillsOverview({ months }: { months: MonthTotal[] }) {
         <div><dt>Billed in {monthName(picked.id)}</dt><dd>{dollars(picked.billedCents)}</dd></div>
         <div><dt>We pay</dt><dd>{dollars(paidOf(picked))}</dd></div>
         <div><dt>Held back</dt><dd>{dollars(picked.heldCents)}</dd></div>
-        <div><dt>Share held back</dt><dd>{Math.round((picked.heldCents / picked.billedCents) * 100)}%</dd></div>
+        <div><dt>Share held back</dt><dd>{picked.billedCents ? Math.round((picked.heldCents / picked.billedCents) * 100) : 0}%</dd></div>
       </dl>
       <div className="overview-plot">
         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">

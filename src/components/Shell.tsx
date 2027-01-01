@@ -14,17 +14,18 @@ type ShellProps = {
   company: string;
   mark: ReactNode;
   groups: NavGroup[];
-  /** Pages for other people. They sign in as someone else, so they are plain links that load a new page. */
+  /** Only in the demo: pages for other people. They open as someone else, so they are plain links that load a new page. */
   otherSides: NavItem[];
-  person: { name: string; role: string };
+  person: ReactNode;
+  /** On a phone it stands at the end of the menu. */
+  signOut?: ReactNode;
   children: ReactNode;
 };
 
-export function Shell({ company, mark, groups, otherSides, person, children }: ShellProps) {
+export function Shell({ company, mark, groups, otherSides, person, signOut, children }: ShellProps) {
   const path = usePathname();
   const more = useRef<HTMLDialogElement>(null);
   const current = (href: string) => ((href === "/" ? path === "/" : path.startsWith(href)) ? "page" : undefined);
-  const initials = person.name.split(" ").map((word) => word[0]).join("");
 
   const menus = (
     <>
@@ -36,10 +37,12 @@ export function Shell({ company, mark, groups, otherSides, person, children }: S
           ))}
         </nav>
       ))}
-      <nav className="menu">
-        <h2>What others see</h2>
-        {otherSides.map(({ href, label, icon }) => <a key={label} href={href}>{icon}{label}</a>)}
-      </nav>
+      {otherSides.length > 0 && (
+        <nav className="menu">
+          <h2>What others see</h2>
+          {otherSides.map(({ href, label, icon }) => <a key={label} href={href}>{icon}{label}</a>)}
+        </nav>
+      )}
     </>
   );
 
@@ -48,7 +51,7 @@ export function Shell({ company, mark, groups, otherSides, person, children }: S
       <aside className="side">
         <Link className="brand" href="/"><span className="brand-mark">{mark}</span>{company}</Link>
         {menus}
-        <div className="person"><i>{initials}</i><div><b>{person.name}</b><small>{person.role}</small></div></div>
+        <div className="person">{person}</div>
       </aside>
 
       <main className="main">{children}</main>
@@ -58,7 +61,11 @@ export function Shell({ company, mark, groups, otherSides, person, children }: S
         <button onClick={() => more.current?.showModal()}><Ellipsis />More</button>
       </nav>
       {/* Any click closes it: a link has done its work, and the rest is the backdrop. */}
-      <dialog className="more-menu" ref={more} aria-label="All pages" onClick={() => more.current?.close()}>{menus}</dialog>
+      <dialog className="more-menu" ref={more} aria-label="All pages" onClick={() => more.current?.close()}>{menus}{signOut}</dialog>
     </div>
   );
+}
+
+export function Person({ name, role }: { name: string; role: string }) {
+  return <><i>{name.split(" ").map((word) => word[0]).join("")}</i><div><b>{name}</b><small>{role}</small></div></>;
 }

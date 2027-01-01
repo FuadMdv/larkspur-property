@@ -27,7 +27,8 @@ Never guess a missing fact.`;
 /** Sends the message and returns the raw answer text. Tests and evals pass a recorded one instead. */
 export type AskModel = (message: string) => Promise<string>;
 
-const askClaude: AskModel = async (message) => {
+/** Used here and by the live evals. */
+export const askClaude: AskModel = async (message) => {
   const response = await new Anthropic({ timeout: 20_000, maxRetries: 1 }).messages.create({
     model: MODEL,
     max_tokens: 4000,

@@ -3,25 +3,26 @@ import { OwnerAnswer } from "@/components/OwnerAnswer";
 import { PublicPage } from "@/components/PublicPage";
 import { SpendBar } from "@/components/SpendBar";
 import { Facts, Figure, Figures, PageHead, Tile } from "@/components/ui";
-import { formatWhen } from "@/lib/clock";
+import { dayOf, formatWhen, greeting, monthName, now } from "@/lib/clock";
 import { dollars } from "@/lib/money";
 import { requirePage } from "@/lib/session";
 import { ownerHome } from "@/lib/views/owner";
 
 export default async function OwnerPage() {
-  const { personId } = await requirePage("owner", "/owner");
-  const { name, contact, questions, buildings } = await ownerHome(personId);
+  const session = await requirePage("owner", "/owner");
+  const { name, contact, questions, buildings } = await ownerHome(session.personId);
 
+  const month = monthName(dayOf(now()).slice(0, 7));
   const spentCents = buildings.reduce((sum, building) => sum + building.spentCents, 0);
   const budgetCents = buildings.reduce((sum, building) => sum + building.budgetCents, 0);
 
   return (
-    <PublicPage who={`${contact}, ${name}`}>
-      <PageHead title={`Good morning, ${contact.split(" ")[0]}`} note={questions.length ? "One repair waits for your answer." : "Nothing waits for you."} />
+    <PublicPage signedInAs={session.name} who={`${contact}, ${name}`}>
+      <PageHead title={`${greeting()}, ${contact.split(" ")[0]}`} note={questions.length ? questions.length === 1 ? "One repair waits for your answer." : `${questions.length} repairs wait for your answer.` : "Nothing waits for you."} />
       <Figures>
         <Figure title="Waits for you" value={dollars(questions.reduce((sum, q) => sum + q.totalCents, 0))}>{questions.length} {questions.length === 1 ? "repair" : "repairs"}</Figure>
-        <Figure title="Spent in December" value={dollars(spentCents)}>{Math.round((spentCents / budgetCents) * 100)}% of the budget</Figure>
-        <Figure title="Left for December" value={dollars(budgetCents - spentCents)}>{buildings.length} buildings</Figure>
+        <Figure title={`Spent in ${month}`} value={dollars(spentCents)}>{budgetCents ? Math.round((spentCents / budgetCents) * 100) : 0}% of the budget</Figure>
+        <Figure title={`Left for ${month}`} value={dollars(budgetCents - spentCents)}>{buildings.length} buildings</Figure>
       </Figures>
       <div className="tiles owner-page">
         {questions.map((q) => (
@@ -41,7 +42,7 @@ export default async function OwnerPage() {
             </div>
           </Tile>
         ))}
-        <Tile icon={Building2} title="Your buildings in December">
+        <Tile icon={Building2} title={`Your buildings in ${month}`}>
           <ul className="tile-body owner-buildings">
             {buildings.map((building) => (
               <li key={building.id}>

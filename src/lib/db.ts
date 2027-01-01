@@ -1,12 +1,17 @@
+import { companyDatabase } from "@/company/database";
+import { tableState } from "@/company/table-state";
+import { companyTables } from "@/company/tables";
 import { createSampleData, type Tables } from "./seed";
 import { database, isPublicDemo, postgresState, type SharedState } from "./shared-state";
 
-// The only file that touches stored data. For a real manager the same four functions work on the tables in
-// supabase/migrations. The data sits on globalThis because Next loads this module once for pages and once for API routes.
+// The only file that touches stored data. With a company database the same four functions work on the tables in
+// supabase/migrations, see src/company. The data sits on globalThis because Next loads this module once for pages and once for API routes.
 const shared = globalThis as typeof globalThis & { larkspurTables?: Tables; larkspurState?: SharedState<Tables> };
 
 /** The state all servers share, or null when everything stays in this server's memory. */
 function sharedTables(): SharedState<Tables> | null {
+  const company = companyDatabase();
+  if (company) return (shared.larkspurState ??= tableState(company, companyTables));
   const db = database();
   return db && (shared.larkspurState ??= postgresState(db, createSampleData));
 }

@@ -27,7 +27,7 @@ export async function createOrder(request: NewRequest): Promise<string> {
   const tenant = find(data.tenants, request.tenantId, "apartment");
   const reportedAt = now();
   const { urgency, reason, dueAt } = triage({ problem: request.problem, text: request.message, reportedAt, oneBathroom: tenant.oneBathroom });
-  const lastNumber = Math.max(...data.orders.map((o) => Number(o.id.slice(2))));
+  const lastNumber = Math.max(1000, ...data.orders.map((o) => Number(o.id.slice(2))));
   const order: WorkOrder = {
     ...request, id: `W-${lastNumber + 1}`, buildingId: tenant.buildingId, unit: tenant.unit, reportedAt, urgency, urgencyReason: reason, dueAt,
     tenantCaused: false, vendorId: null, visit: null, startedAt: null, finishedAt: null, closedReason: null,
